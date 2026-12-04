@@ -29,7 +29,8 @@ significant, so the finding is **not replicated**.
 | G3 | the ratio works differently in experts | ratio × novice β = −0.077 (−0.231 to 0.076) | 0.32 | 0.64 |
 | G4 | A + gamma beats A (within-subject AUC) | 0.599 vs 0.597 | 0.57 | 0.64 |
 
-- **G1** is significant, and its sign contradicts the abstract.
+- **G1** is significant, and its sign contradicts the abstract. It holds with a random
+  slope per person too (β = −0.081, p = 0.004; [AUDIT.md](AUDIT.md)).
 - **G2** isn't significant, and its sign is also the abstract's opposite.
 - **G3**, Med-EEG's strongest result (p = 0.0003 on its labels), is gone.
 - **G4:** gamma adds nothing to model A. The two-number biomarker `[ratio, pac]` alone

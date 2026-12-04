@@ -26,7 +26,7 @@ def load(features: Path, gamma: Path) -> pd.DataFrame:
 def zwithin(d: pd.DataFrame) -> pd.DataFrame:
     """g.<name> -> <name>, z-scored within each recording over all clean probes, labels unseen."""
     x = d.filter(regex=r"^g\.[a-z_]+$").rename(columns=lambda c: c[2:])
-    gamma = np.log10((10 ** d[[f"g.gamma.{c}" for c in MINIMAL]]).mean(1))  # fz+pz, as in ratio
+    gamma = np.log10((10 ** d[[f"g.gamma.{c}" for c in MINIMAL]]).mean(axis=1))  # fz+pz
     x = x.assign(time=d.onset_s, gamma=gamma, theta=gamma - np.log10(d["g.ratio"]))
     g = x.groupby([d.subject, d.session])
     z = (x - g.transform("mean")) / g.transform("std")

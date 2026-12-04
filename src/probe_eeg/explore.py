@@ -55,7 +55,7 @@ def h3(features: pd.DataFrame) -> pd.DataFrame:
     d = d.dropna(subset=["q2"])
     rows = []
     for k in ("n1", "p2", "p3", "alpha_change"):
-        x = d[[f"probe.{k}.{ch}" for ch in VERTEX]].mean(1)
+        x = d[[f"probe.{k}.{ch}" for ch in VERTEX]].mean(axis=1)
         rho = {
             s: spearmanr(g.q2, x[g.index]).statistic
             for s, g in d.groupby("subject")

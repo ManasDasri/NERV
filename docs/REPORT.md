@@ -42,7 +42,9 @@
    - muscle controls (a temporal 65–95 Hz meter, muscle ICA removed, high gamma);
    - EEGNet with and without gamma, on a Kaggle T4;
    - the main test replicated on ds008836, with real EMG leads.
-8. **Built a meter:** model A swept continuously across a session, with an interactive
+8. **Audited the models** ([AUDIT.md](AUDIT.md), exploratory): model A across labs,
+   what it reads, the feature variants tried, and G1 with random slopes.
+9. **Built a meter:** model A swept continuously across a session, with an interactive
    replay, live at https://aeivrix.github.io/NERV/.
 
 ## Findings
@@ -85,6 +87,9 @@
    - It shrinks to borderline once time on task is controlled.
    - It doesn't reach significance in ds008836, where the rating covers ~3 min and
      there's less data.
+   - Trained on ds001787 and scored on ds008836 without retraining, it reaches 0.58
+     (p = 0.031, exploratory). The reverse direction doesn't work (0.50).
+   - It reads less theta and more beta when the mind wanders.
 8. **Expert-vs-novice decoding on ds001787 mostly reads sex.** EEG decodes sex at AUC
    0.92, but expertise only at 0.69, which isn't significant beyond sex. Three of the
    four people whose sex and group disagree are classified by their sex.
