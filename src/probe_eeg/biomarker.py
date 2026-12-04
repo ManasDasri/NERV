@@ -13,7 +13,7 @@ from statsmodels.stats.multitest import multipletests
 
 from probe_eeg.labels import read_events
 from probe_eeg.models import MIN_PER_CLASS, N_PERM, dataset, evaluate, lda
-from probe_eeg.spectral import KEY
+from probe_eeg.spectral import KEY, MINIMAL
 
 SETS = {"A": ("pre.",), "pair": ("g.ratio", "g.pac"), "A+G": ("pre.", "g.gamma.", "g.high.")}
 PREDICTORS = ["ratio", "pac", "high_ratio", "midline_theta", "muscle", "time"]
@@ -28,6 +28,8 @@ def zwithin(d: pd.DataFrame) -> pd.DataFrame:
     """short names, each z-scored within its recording over every clean probe, labels unseen."""
     x = d[[f"g.{c}" for c in PREDICTORS[:-1]]].set_axis(PREDICTORS[:-1], axis=1)
     x["time"] = d.onset_s
+    gamma = np.log10((10 ** d[[f"g.gamma.{c}" for c in MINIMAL]]).mean(1))  # fz+pz, as in ratio
+    x["gamma"], x["theta"] = gamma, gamma - np.log10(d["g.ratio"])  # the ratio, taken apart
     g = x.groupby([d.subject, d.session])
     z = (x - g.transform("mean")) / g.transform("std")
     ica = (d.n_ica_muscle - d.n_ica_muscle.mean()) / d.n_ica_muscle.std()  # per recording: grand z
@@ -97,6 +99,8 @@ def run(df: pd.DataFrame, bids: Path | None, n_perm: int = N_PERM):
         lme(z, "muscle a", g1 + " + muscle"),
         lme(z, "muscle c", g1 + " + ica_muscle"),
         lme(z, "high gamma", "q1 ~ high_ratio + pac + time + muscle"),
+        lme(z, "explore: gamma or theta", "q1 ~ gamma + theta + time"),  # added after unblinding
+        lme(z, "explore: gamma or theta, q2", "q2 ~ gamma + theta + time"),  # ditto
     ]
     if bids is not None:
         zp = zwithin(ablate(clean, bids))
