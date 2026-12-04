@@ -95,25 +95,40 @@ figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; padding: 0 
 .cells + .cells { margin-top: 8px; }
 .lab { font: 14px var(--mono); text-align: center; margin: 16px 0 10px; }
 
-.player { background: #fff; border: 2px solid var(--frame); border-radius: 6px; overflow: hidden; }
+.player { background: #fff; border: 2px solid var(--frame); border-radius: 6px; }
 .top { display: flex; align-items: center; gap: 20px; padding: 20px 24px 8px; }
 .orb { width: 56px; height: 56px; flex: none; border-radius: 50%; border: 2px solid var(--ink); background: var(--c, var(--neither)); transition: background .12s, transform .12s; }
 .state { font: 400 28px/1.1 var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; margin: 0; }
 .num { font: 13px var(--mono); color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px 12px; align-items: center; }
-button, select { display: inline-flex; align-items: center; gap: 6px; font: 600 15px var(--sans); color: var(--muted); background: var(--bg); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
-button:hover, select:hover { color: var(--ink); }
+button { display: inline-flex; align-items: center; gap: 6px; font: 600 15px var(--sans); color: var(--muted); background: var(--bg); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { color: var(--ink); }
 #play { background: var(--ink); color: var(--bg); min-width: 96px; }
 .seg { display: inline-flex; gap: 2px; }
 .seg button { font: 13px var(--mono); padding: 6px 9px; }
 .seg button[aria-pressed="true"] { color: var(--ink); background: var(--well); }
 .pick { display: flex; gap: 6px; margin-left: auto; }
-select { max-width: 170px; }
+/* session picker: experts and novices side by side, one row per person, a chip per session with its meter's shape */
+.picker { position: static; }
+.controls { position: relative; }
+#pick { font: 13px var(--mono); }
+#pick[aria-expanded="true"] .popcon { transform: rotate(180deg); }
+.panel { position: absolute; left: 16px; right: 16px; top: calc(100% - 2px); z-index: 10; max-height: 380px; overflow-y: auto; background: #fff; border: 2px solid var(--frame); border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; box-shadow: 0 14px 30px -18px rgba(31, 18, 53, .45); }
+.panel[hidden] { display: none; }
+.panel h4 { margin: 0 0 6px; font: 400 20px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; position: sticky; top: -14px; background: #fff; padding: 4px 0; }
+.panel h4 small { font: 12px var(--mono); color: var(--muted); margin-left: 6px; }
+.prow { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--well); }
+.prow > span { font: 12px var(--mono); color: var(--muted); width: 54px; flex: none; }
+.chip { font: 11px var(--mono); color: var(--ink); background: var(--bg); padding: 3px 6px; gap: 5px; border-radius: 4px; }
+.chip svg { width: 30px; height: 14px; overflow: visible; }
+.chip:hover, .chip:focus-visible { background: #ffd803; color: var(--ink); }
+.chip[aria-current="true"] { background: var(--ink); color: #fff; }
+@media (max-width: 560px) { .panel { grid-template-columns: 1fr; } }
 .trace { position: relative; padding: 0 12px; }
 canvas { display: block; width: 100%; height: 220px; cursor: crosshair; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); padding: 4px 24px 14px; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-.feed { border-top: 2px solid var(--frame); background: var(--bg); padding: 14px 24px; }
+.feed { border-top: 2px solid var(--frame); background: var(--bg); padding: 14px 24px; border-radius: 0 0 4px 4px; }
 .tally { font: 400 22px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; }
 .tally small { display: block; font: 13px var(--sans); color: var(--muted); }
 .cards { max-height: 210px; overflow-y: auto; margin-top: 10px; display: grid; gap: 6px; }
@@ -246,7 +261,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
           <button type="button" data-speed="180" aria-pressed="false" data-tip="180× real time: a 45 min session in 15 s">180×</button>
         </span>
         <span class="pick">
-          <select id="session" aria-label="Session" data-tip="Pick any of the 37 sessions (none hand-picked)"></select>
+          <span class="picker"><button id="pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel" data-tip="Pick any of the 37 sessions (none hand-picked)"><span id="pickLabel">loading…</span><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="pc pc-down" d="m6 9.5 6 6 6-6"/></svg></span></button><div class="panel" id="panel" role="dialog" aria-label="Choose a session" hidden></div></span>
           <button id="prev" type="button" aria-label="Previous session" data-tip="Previous session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-left"><path d="M19.5 12h-15"/><path d="m10.5 6-6 6 6 6"/></g></svg></span></button>
           <button id="next" type="button" aria-label="Next session" data-tip="Next session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-right"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></g></svg></span></button>
         </span>
@@ -384,12 +399,39 @@ function smoothen(v, k = 15) {  // 30 s centred mean, skipping gaps
 }
 const valueAt = (t) => (t < sess.t[0] ? null : smooth[Math.min(smooth.length - 1, Math.round((t - sess.t[0]) / 2))]);
 
+function spark(score) {  // the session's meter, squeezed into 40x14
+  const v = smoothen(score), n = 24, pts = [];
+  for (let k = 0; k < n; k++) {
+    const seg = v.slice(Math.floor((k * v.length) / n), Math.floor(((k + 1) * v.length) / n)).filter((x) => x !== null);
+    if (seg.length) pts.push(`${((k / (n - 1)) * 40).toFixed(1)},${(7 - (Math.max(-2.5, Math.min(2.5, seg.reduce((a, b) => a + b) / seg.length)) / 2.5) * 7).toFixed(1)}`);
+  }
+  return `<svg viewBox="0 0 40 14" aria-hidden="true"><path d="M0 7h40" stroke="currentColor" stroke-opacity=".2"/><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+}
+function buildPicker() {
+  for (const grp of ["expert", "novice"]) {
+    const col = document.createElement("div"), people = {};
+    data.sessions.forEach((s, i) => { if (s.group === grp) (people[s.subject] ??= []).push(i); });
+    col.innerHTML = `<h4>${grp === "expert" ? "Experts" : "Novices"}<small>${Object.keys(people).length} people</small></h4>` +
+      Object.entries(people).map(([sub, ids]) => `<div class="prow"><span>${sub}</span>${ids.map((i) =>
+        `<button type="button" class="chip" data-i="${i}" aria-label="${sub} ${data.sessions[i].session}">${data.sessions[i].session.replace("ses-", "s")}${spark(data.sessions[i].score)}</button>`).join("")}</div>`).join("");
+    $("panel").append(col);
+  }
+  $("panel").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { load(+c.dataset.i); togglePanel(false); $("pick").focus(); }));
+}
+function pickSync() {
+  $("pickLabel").textContent = `${sess.subject} · ${sess.session}`;
+  $("panel").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-current", String(+c.dataset.i === idx)));
+}
+function togglePanel(open = $("panel").hidden) {
+  $("panel").hidden = !open; $("pick").setAttribute("aria-expanded", String(open));
+  if (open) $("panel").querySelector('.chip[aria-current="true"]')?.focus();
+}
 function clearFeed() { shown = 0; $("cards").innerHTML = '<div class="empty">Probes appear here as the replay reaches them.</div>'; }
 
 function load(i) {
   idx = (i + data.sessions.length) % data.sessions.length;
   sess = data.sessions[idx]; smooth = smoothen(sess.score);
-  $("session").value = idx; now = 0; clearFeed(); tally(); draw(); readout(); setPlaying(false);
+  pickSync(); now = 0; clearFeed(); tally(); draw(); readout(); setPlaying(false);
 }
 
 function readout() {
@@ -482,16 +524,19 @@ function seek(t) {
 
 fetch("replay.json").then((r) => r.json()).then((d) => {
   data = d;
-  for (const grp of ["expert", "novice"]) {
-    const og = document.createElement("optgroup"); og.label = grp === "expert" ? "Experts" : "Novices";
-    d.sessions.forEach((s, i) => { if (s.group === grp) og.append(new Option(`${s.subject} · ${s.session}`, i)); });
-    $("session").append(og);
-  }
+  buildPicker();
   load(0);  // the first session, not a hand-picked one
 }).catch(() => { $("state").textContent = "Replay data missing"; $("num").textContent = "run: make demo"; });
 
 $("play").onclick = () => sess && setPlaying(!playing);
-$("session").onchange = (e) => load(+e.target.value);
+$("pick").onclick = () => togglePanel();
+addEventListener("pointerdown", (e) => { if (!e.target.closest(".picker")) togglePanel(false); });
+$("panel").addEventListener("keydown", (e) => {  // arrows walk the chips, esc closes
+  const chips = [...$("panel").querySelectorAll(".chip")], i = chips.indexOf(document.activeElement);
+  if (e.key === "Escape") { togglePanel(false); $("pick").focus(); return; }
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (step && i >= 0) { e.preventDefault(); chips[Math.max(0, Math.min(chips.length - 1, i + step))].focus(); }
+});
 $("prev").onclick = () => load(idx - 1);
 $("next").onclick = () => load(idx + 1);
 document.querySelectorAll("[data-speed]").forEach((b) => (b.onclick = () => {
