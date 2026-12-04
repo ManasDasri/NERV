@@ -33,10 +33,22 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .icons a { display: grid; place-items: center; width: 26px; height: 26px; }
 .icons svg { width: 24px; height: 24px; color: var(--ink); }
 
-.toc { position: fixed; top: 112px; left: 32px; width: 240px; font-size: 14px; line-height: 21px; }
-.toc a { display: block; text-decoration: none; color: var(--ink); opacity: .85; }
-.toc a.sub { padding-left: 16px; }
-.toc a.on { opacity: 1; font-weight: 700; }
+/* nav: the essay as a folder tree; only the chapter you're in stays open */
+.toc { position: fixed; top: 96px; left: 28px; width: 250px; font: 13px/1.5 var(--mono); }
+.toc a { color: var(--ink); text-decoration: none; }
+.toc .root { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 8px 2px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
+.toc .root span { color: var(--muted); font-size: 12px; }
+.toc summary { list-style: none; display: flex; align-items: center; gap: 6px; padding: 3px 4px; cursor: pointer; border-radius: 4px; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary .fo, .toc details[open] summary .fc { display: none; }
+.toc details[open] summary .fo { display: inline-flex; }
+.toc .files { margin: 0 0 4px 11px; padding-left: 12px; border-left: 1px solid var(--line); }
+.toc .files a, .toc a.file { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; color: var(--muted); position: relative; }
+.toc .files a::before { content: ""; position: absolute; left: -12px; top: 50%; width: 9px; border-top: 1px solid var(--line); }
+.toc a.file.top { padding: 3px 4px; color: var(--ink); }
+.toc summary:hover, .toc a:hover { background: var(--well); }
+.toc .on, .toc summary.on { background: #ffd803; color: var(--ink); }
+.toc .popcon { color: var(--muted); }
 @media (max-width: 1180px) { .toc { display: none; } }
 
 main { max-width: 618px; margin: 0 auto; padding: 0 20px 80px; }
@@ -105,6 +117,9 @@ canvas { display: block; width: 100%; height: 220px; cursor: crosshair; }
 .card .when { font: 12px var(--mono); color: var(--muted); }
 @keyframes pop { from { opacity: 0 } to { opacity: 1 } }
 .empty { color: var(--muted); font-size: 13px; }
+#tt { position: fixed; z-index: 20; pointer-events: none; max-width: 280px; background: var(--ink); color: var(--bg); font: 12px/1.5 var(--mono); padding: 7px 10px; border-radius: 6px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+#tt.show { opacity: 1; transform: none; }
+abbr[data-tip] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.5 var(--mono); padding: 8px 10px; border-radius: 6px; max-width: 250px; z-index: 2; }
 @media (max-width: 560px) { .pick { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .orb, .card { transition: none !important; animation: none !important; } }
@@ -124,32 +139,37 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
 <body>
 
 <div class="bar"><div class="in">
-  <a class="logo" href="#top">NERV</a>
+  <a class="logo" href="#top" data-tip="Back to the top">NERV</a>
   <nav class="icons" aria-label="Elsewhere">
-    <a href="https://github.com/aeivrix/NERV" aria-label="GitHub repository"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span></a>
-    <a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell" aria-label="Kaggle dataset"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span></a>
-    <a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline" aria-label="Kaggle starter notebook"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span></a>
+    <a href="https://github.com/aeivrix/NERV" aria-label="GitHub repository" data-tip="Code, reports and preregistrations on GitHub"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span></a>
+    <a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell" aria-label="Kaggle dataset" data-tip="The 485 windows as a Kaggle dataset"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span></a>
+    <a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline" aria-label="Kaggle starter notebook" data-tip="The starter notebook on Kaggle"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span></a>
   </nav>
 </div></div>
 
 <nav class="toc" aria-label="Contents" id="toc">
-  <a href="#probe">The Voice Probe</a>
-  <a class="sub" href="#labels">A Label Bug</a>
-  <a href="#reaction">Listening to the Reaction</a>
-  <a href="#before">The 10 Seconds Before</a>
-  <a class="sub" href="#replay">The Replay</a>
-  <a class="sub" href="#meter">How the Meter Works</a>
-  <a href="#gamma">Gamma, the Other Way Round</a>
-  <a class="sub" href="#muscle">Is It Muscle?</a>
-  <a class="sub" href="#bug">What the Bug Hid</a>
-  <a class="sub" href="#second">A Second Lab</a>
-  <a href="#experts">What "Expert" Decoders Read</a>
-  <a href="#try">Try It Yourself</a>
-  <a class="sub" href="#dataset">The Dataset</a>
-  <a class="sub" href="#notebooks">The Notebooks</a>
-  <a class="sub" href="#yours">Your Own Recording</a>
-  <a class="sub" href="#everything">Everything Else</a>
-  <a href="#summary">Summary</a>
+  <a class="root" href="#top" data-tip="Back to the top"><b>nerv/</b><span id="pct">0% read</span></a>
+  <details data-sec="probe"><summary data-tip="The Voice Probe: three questions every 30–90 s"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#probe">01 voice-probe/</a></summary><div class="files">
+    <a href="#labels" data-tip="A Label Bug: how events.tsv loses every zero"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>label-bug.tsv</a>
+  </div></details>
+  <a class="file top" href="#reaction" data-tip="Listening to the Reaction: does hearing the question give the answer away?"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>02 reaction.erp</a>
+  <details data-sec="before"><summary data-tip="The 10 Seconds Before: the weak clue, turned into a meter"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#before">03 ten-seconds-before/</a></summary><div class="files">
+    <a href="#replay" data-tip="The Replay: play any of the 37 sessions"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>replay.live</a>
+    <a href="#meter" data-tip="How the Meter Works: clean, read, score, sweep"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>meter.py</a>
+  </div></details>
+  <details data-sec="gamma"><summary data-tip="Gamma, the Other Way Round: Med-EEG's claim, re-tested"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#gamma">04 gamma/</a></summary><div class="files">
+    <a href="#muscle" data-tip="Isn't gamma just jaw muscle? Three checks"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>muscle.emg</a>
+    <a href="#bug" data-tip="What the Bug Hid: true vs positional labels"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>bug.diff</a>
+    <a href="#second" data-tip="A Second Lab: the ds008836 replication"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>second-lab.bids</a>
+  </div></details>
+  <a class="file top" href="#experts" data-tip="What "Expert" Decoders Read: mostly sex"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>05 experts.csv</a>
+  <details data-sec="try"><summary data-tip="Try It Yourself: data, notebooks, code"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#try">06 try-it/</a></summary><div class="files">
+    <a href="#dataset" data-tip="The Dataset: 485 windows on Kaggle"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>dataset.npz</a>
+    <a href="#notebooks" data-tip="The Notebooks: starter and EEGNet, embedded"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>notebooks.ipynb</a>
+    <a href="#yours" data-tip="Your Own Recording: run the meter on a BioSemi file"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>your-recording.bdf</a>
+    <a href="#everything" data-tip="Everything Else: every link for the project"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>everything.md</a>
+  </div></details>
+  <a class="file top" href="#summary" data-tip="Summary: five lines"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>07 summary.md</a>
 </nav>
 
 <main id="top">
@@ -157,17 +177,17 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
   <p class="dek">Re-testing a meditation EEG study, one voice probe at a time.</p>
 
   <div class="by">
-    <a class="me" href="https://github.com/aeivrix"><img src="pfp.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))">aeivrix</a>
-    <span>Last updated December 4, 2026</span>
+    <a class="me" href="https://github.com/aeivrix" data-tip="aeivrix on GitHub"><img src="pfp.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))">aeivrix</a>
+    <span data-tip="Numbers on this page match the repo on this date">Last updated December 4, 2026</span>
   </div>
 
   <p>Meditation is mostly the act of noticing your mind has wandered off, and bringing it back. The hard part for science is that wandering is <em>private</em>. The only way to know when it happened is to interrupt someone and ask.</p>
-  <p>That's exactly what <a href="https://openneuro.org/datasets/ds001787">OpenNeuro ds001787</a> did. 24 meditators sat with 64 EEG electrodes on their heads while a recorded voice cut in every 30 to 90 seconds and asked three questions. NERV takes those recordings and asks two things of them:</p>
+  <p>That's exactly what <a href="https://openneuro.org/datasets/ds001787">OpenNeuro ds001787</a> did. 24 meditators sat with 64 <abbr tabindex="0" data-tip="Electroencephalography: tiny voltages from electrodes on the scalp, 256 samples a second here">EEG</abbr> electrodes on their heads while a recorded voice cut in every 30 to 90 seconds and asked three questions. NERV takes those recordings and asks two things of them:</p>
   <ol>
     <li>Does the brain's <em>reaction</em> to the voice give away the answer, in the second before the person replies?</li>
     <li>Do gamma and theta rhythms track how focused someone is, as an earlier project, Med-EEG, claimed?</li>
   </ol>
-  <p>Every test below was frozen in git before it saw a real label. Where something didn't work, it's reported as not working.</p>
+  <p>Every test below was <abbr tabindex="0" data-tip="Committed before any model saw real labels, so the commit date is the timestamp">frozen in git</abbr> before it saw a real label. Where something didn't work, it's reported as not working.</p>
 
   <h2 id="probe">The Voice Probe</h2>
   <p>Each probe asked for three ratings from 0 to 3:</p>
@@ -183,9 +203,9 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
   <p>The dataset ships an <code>events.tsv</code> file with every answer as a trigger. The obvious way to read it is by position: the first trigger after a probe is question 1, the second is question 2, and so on.</p>
   <figure>
     <div class="lab">probe → depth 2 · wandering 0 · drowsy 1</div>
-    <div class="cells"><div class="cell">2</div><div class="cell gone">0</div><div class="cell">1</div></div>
+    <div class="cells"><div class="cell">2</div><div class="cell gone" data-tip="A zero answer: no trigger in events.tsv">0</div><div class="cell">1</div></div>
     <div class="lab">what events.tsv keeps, read by position</div>
-    <div class="cells"><div class="cell">q1=2</div><div class="cell">q2=1</div><div class="cell gone">q3=?</div></div>
+    <div class="cells"><div class="cell">q1=2</div><div class="cell">q2=1</div><div class="cell gone" data-tip="The last question ends up with no answer">q3=?</div></div>
     <figcaption>A zero answer leaves no trigger, so every answer after it slides into the wrong question.</figcaption>
   </figure>
   <p>But a rating of zero never produced a trigger. Zeros simply vanish, 530 of them in the drowsiness question alone, and every answer after a zero shifts into the wrong slot. I recovered the true ratings from the study's behavioural logs instead, after aligning each log to its recording (99.5% of triggers agree).</p>
@@ -193,14 +213,14 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
 
   <h2 id="reaction">Listening to the Reaction</h2>
   <p>Most EEG studies decode mind wandering from the seconds <em>before</em> a probe. Nobody had checked whether the brain's first second of <em>hearing</em> the question already knows the answer. If you were lost in thought, maybe the voice lands differently.</p>
-  <p>It doesn't seem to. Scored as an AUC within each person (0.50 is a coin flip), on people the model never trained on:</p>
+  <p>It doesn't seem to. Scored as an <abbr tabindex="0" data-tip="Area under the ROC curve: 0.5 is a coin flip, 1.0 is perfect. Scored within each person">AUC</abbr> within each person (0.50 is a coin flip), on people the model never trained on:</p>
   <table>
     <tr><th>What the model sees</th><th>ds001787</th><th>second lab</th></tr>
     <tr><td>the 10 s before the voice</td><td class="n">0.60 (p = 0.021)</td><td class="n">0.54 (p = 0.26)</td></tr>
     <tr><td>the reaction to the voice</td><td class="n">0.49 (p = 0.65)</td><td class="n">0.49 (p = 0.61)</td></tr>
     <tr><td>both</td><td class="n">0.53 (p = 0.31)</td><td class="n">0.52 (p = 0.41)</td></tr>
   </table>
-  <p>The reaction gives nothing away, in two labs, with simple window averages, Riemannian geometry and EEGNet. It's the most consistent result in the project. With 22 people, a small effect (AUC up to about 0.57) can't be ruled out.</p>
+  <p>The reaction gives nothing away, in two labs, with simple window averages, <abbr tabindex="0" data-tip="Classifies the covariance between channels on its natural curved space">Riemannian geometry</abbr> and <abbr tabindex="0" data-tip="A small convolutional network built for EEG">EEGNet</abbr>. It's the most consistent result in the project. With 22 people, a small effect (AUC up to about 0.57) can't be ruled out.</p>
 
   <h2 id="before">The 10 Seconds Before</h2>
   <p>The 10 seconds before the voice do carry a weak clue: 0.60 here. It shrinks to borderline once time on task is controlled, and the second lab doesn't confirm it. Still, it's the best signal there is, so I turned it into a meter you can watch.</p>
@@ -210,7 +230,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
   <figure>
     <div class="player">
       <div class="top">
-        <div class="orb" id="orb" aria-hidden="true"></div>
+        <div class="orb" id="orb" data-tip="Red: wandering-like · purple: settled-like · grey: no clean reading"></div>
         <div aria-live="polite">
           <p class="state" id="state">Press play</p>
           <div class="num" id="num">meter: –</div>
@@ -218,16 +238,16 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
         </div>
       </div>
       <div class="controls">
-        <button id="play" type="button"></button>
+        <button id="play" type="button" data-tip="Play or pause (space bar)"></button>
         <span class="seg" role="group" aria-label="Playback speed">
-          <button type="button" data-speed="30" aria-pressed="false">30×</button>
-          <button type="button" data-speed="60" aria-pressed="true">60×</button>
-          <button type="button" data-speed="180" aria-pressed="false">180×</button>
+          <button type="button" data-speed="30" aria-pressed="false" data-tip="30× real time: a 45 min session in 90 s">30×</button>
+          <button type="button" data-speed="60" aria-pressed="true" data-tip="60× real time: a 45 min session in 45 s">60×</button>
+          <button type="button" data-speed="180" aria-pressed="false" data-tip="180× real time: a 45 min session in 15 s">180×</button>
         </span>
         <span class="pick">
-          <select id="session" aria-label="Session"></select>
-          <button id="prev" type="button" aria-label="Previous session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-left"><path d="M19.5 12h-15"/><path d="m10.5 6-6 6 6 6"/></g></svg></span></button>
-          <button id="next" type="button" aria-label="Next session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-right"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></g></svg></span></button>
+          <select id="session" aria-label="Session" data-tip="Pick any of the 37 sessions (none hand-picked)"></select>
+          <button id="prev" type="button" aria-label="Previous session" data-tip="Previous session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-left"><path d="M19.5 12h-15"/><path d="m10.5 6-6 6 6 6"/></g></svg></span></button>
+          <button id="next" type="button" aria-label="Next session" data-tip="Next session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-right"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></g></svg></span></button>
         </span>
       </div>
       <div class="trace">
@@ -241,7 +261,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
         <span>30 s average · gaps are Q&amp;A or artifacts</span>
       </div>
       <div class="feed" aria-label="Probe feed">
-        <div class="tally" id="tally">–<small>clear answers the meter agreed with</small></div>
+        <div class="tally" id="tally" data-tip="Sign of the meter just before each voice vs what the person said">–<small>clear answers the meter agreed with</small></div>
         <div class="cards" id="cards"><div class="empty">Probes appear here as the replay reaches them.</div></div>
       </div>
     </div>
@@ -250,17 +270,17 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
 
   <h3 id="meter">How the Meter Works</h3>
   <ol>
-    <li><b>Clean:</b> a 0.1–40 Hz filter, bad channels found and rebuilt, eye and muscle components removed with ICA.</li>
+    <li><b>Clean:</b> a 0.1–40 Hz filter, bad channels found and rebuilt, eye and muscle components removed with <abbr tabindex="0" data-tip="Independent component analysis: unmixes the signal so blinks and muscle can be dropped">ICA</abbr>.</li>
     <li><b>Read 10 seconds:</b> theta, alpha and beta power on all 64 channels, scaled against the rest of that session.</li>
-    <li><b>Score without you:</b> a shrinkage LDA trained on everyone except the person being replayed.</li>
+    <li><b>Score without you:</b> a <abbr tabindex="0" data-tip="Linear discriminant analysis with automatic shrinkage: a simple linear classifier that stays stable with many features">shrinkage LDA</abbr> trained on everyone except the person being replayed.</li>
     <li><b>Sweep:</b> a new reading every 2 s. Q&amp;A moments and jaw clenches are left blank instead of guessed.</li>
   </ol>
 
   <h2 id="gamma">Gamma, the Other Way Round</h2>
-  <p>Med-EEG's abstract made a tidy claim: more gamma (30–45 Hz) relative to theta (4–8 Hz) means deeper, more focused meditation, and theta rises when attention fails. NERV re-tested it with the correct labels and a pipeline that keeps gamma, using Med-EEG's own definitions, with four tests decided in advance.</p>
+  <p>Med-EEG's abstract made a tidy claim: <abbr tabindex="0" data-tip="Fast brain rhythm, 30–45 Hz; also where muscle noise lives">more gamma</abbr> (30–45 Hz) relative to <abbr tabindex="0" data-tip="Slow brain rhythm, 4–8 Hz, often linked to drowsiness and mind wandering">theta</abbr> (4–8 Hz) means deeper, more focused meditation, and theta rises when attention fails. NERV re-tested it with the correct labels and a pipeline that keeps gamma, using Med-EEG's own definitions, with four tests decided in advance.</p>
   <table>
-    <tr><th>Claim</th><th>Result</th><th>Holm p</th></tr>
-    <tr><td>gamma/theta tracks concentration</td><td class="n">β = −0.077</td><td class="n">0.008</td></tr>
+    <tr><th>Claim</th><th>Result</th><th><abbr tabindex="0" data-tip="p-value corrected for running four tests at once (Holm method)">Holm p</abbr></th></tr>
+    <tr><td>gamma/theta tracks concentration</td><td class="n"><abbr tabindex="0" data-tip="Change in the 0–3 rating per standard deviation of the ratio, within a session">β</abbr> = −0.077</td><td class="n">0.008</td></tr>
     <tr><td>theta rises with wandering</td><td class="n">β = −0.049</td><td class="n">0.106</td></tr>
     <tr><td>the ratio differs in experts</td><td class="n">p = 0.32</td><td class="n">0.64</td></tr>
     <tr><td>gamma improves the classifier</td><td class="n">0.599 vs 0.597</td><td class="n">0.64</td></tr>
@@ -269,7 +289,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
   <p>The two-number biomarker on its own scores 0.554, below the full 64-channel model's 0.597. And fitting a model to someone's own first half of probes didn't beat the general model (0.608 vs 0.613).</p>
 
   <div class="aside">
-    <div class="q" aria-hidden="true"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/></svg></span></div>
+    <div class="q" aria-hidden="true" data-tip="A question you might be asking"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/></svg></span></div>
     <b id="muscle">Isn't gamma just jaw muscle?</b>
     <p>It's the first thing to suspect: tensing the jaw or forehead floods the EEG with high-frequency noise. So the effect had to survive three checks. Adding a muscle meter from the temple electrodes leaves it at −0.077 (p = 0.003). Controlling for how many muscle components ICA removed leaves it at −0.077 (p = 0.002). Moving to high gamma (65–95 Hz) gives −0.079 (p = 0.005). Muscle can't be ruled out completely, but it doesn't explain this.</p>
   </div>
@@ -284,7 +304,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
   <p>The bug erased the real effect and invented a fake one: "concentration rises over a session" exists only in the shifted labels.</p>
 
   <h3 id="second">A Second Lab</h3>
-  <p>Before running it, I committed a prediction: in <a href="https://openneuro.org/datasets/ds008836">ds008836</a>, Vipassana meditators rating their depth from 1 to 5 (537 prompts from 36 people), the slope should be negative too. It came out at −0.049 (95% CI −0.131 to 0.033, p = 0.24), still negative with real EMG electrodes as a control.</p>
+  <p>Before running it, I committed a prediction: in <a href="https://openneuro.org/datasets/ds008836">ds008836</a>, Vipassana meditators rating their depth from 1 to 5 (537 prompts from 36 people), the slope should be negative too. It came out at −0.049 (<abbr tabindex="0" data-tip="95% confidence interval: the range the true slope plausibly sits in">95% CI</abbr> −0.131 to 0.033, p = 0.24), still negative with real <abbr tabindex="0" data-tip="Electromyography: electrodes that record muscle activity directly">EMG</abbr> electrodes as a control.</p>
   <p>The sign holds, but it isn't significant, and the gamma part doesn't carry over (+0.011). The two datasets don't contradict each other; this one just can't confirm the effect. So it's a lead, not a biomarker.</p>
 
   <h2 id="experts">What "Expert" Decoders Read</h2>
@@ -296,7 +316,7 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
 
   <h3 id="dataset">The Dataset</h3>
   <p>The 485 clean pre-probe windows are on <a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell">Kaggle</a> as a ready-to-train dataset, labels fixed:</p>
-<pre class="wide"><button class="cp" type="button" aria-label="Copy code"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code><span class="k">import</span> numpy <span class="k">as</span> np
+<pre class="wide"><button class="cp" type="button" aria-label="Copy code" data-tip="Copy"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code><span class="k">import</span> numpy <span class="k">as</span> np
 
 d = np.<span class="k">load</span>(<span class="s">"eegnet_pre.npz"</span>)
 X, y, groups = d[<span class="s">"pre"</span>], d[<span class="s">"y"</span>], d[<span class="s">"groups"</span>]
@@ -309,24 +329,24 @@ X, y, groups = d[<span class="s">"pre"</span>], d[<span class="s">"y"</span>], d
   <figure class="embed"><iframe src="https://www.kaggle.com/embed/algorithmicbit/nerv-eegnet-with-gamma" title="NERV EEGNet notebook on Kaggle" loading="lazy" height="460"></iframe></figure>
 
   <h3 id="yours">Your Own Recording</h3>
-  <p>Run the meter on any 64-channel BioSemi file. You get a CSV of readings and a plot.</p>
-<pre class="wide"><button class="cp" type="button" aria-label="Copy command"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code>uv run python -m probe_eeg.<span class="k">meter</span> --bdf my_session.bdf</code></pre>
+  <p>Run the meter on any 64-channel <abbr tabindex="0" data-tip="The EEG amplifier used in ds001787; files end in .bdf">BioSemi</abbr> file. You get a CSV of readings and a plot.</p>
+<pre class="wide"><button class="cp" type="button" aria-label="Copy command" data-tip="Copy"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code>uv run python -m probe_eeg.<span class="k">meter</span> --bdf my_session.bdf</code></pre>
 
   <h3 id="everything">Everything Else</h3>
   <ul class="links">
-    <li><a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span><span class="t">Kaggle dataset</span></a><span>485 windows · CC0</span></li>
-    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">Starter notebook</span></a><span>load, look, baseline</span></li>
-    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-eegnet-with-gamma"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">EEGNet notebook</span></a><span>with and without gamma</span></li>
-    <li><a href="https://github.com/aeivrix/NERV"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span><span class="t">Code</span></a><span>GitHub · MIT</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPORT.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Report</span></a><span>the probe-reaction study</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_RESULTS.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Gamma results</span></a><span>every table above</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/PREREG.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Preregistration</span></a><span>frozen before the labels</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_PLAN.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Gamma plan</span></a><span>frozen before the gamma tests</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/DATA_NOTE.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Data note</span></a><span>the events.tsv bug</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPLICATION.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Replication</span></a><span>ds008836</span></li>
-    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/EXPERTISE.md"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Expertise</span></a><span>expert vs novice, beyond sex</span></li>
-    <li><a href="https://openneuro.org/datasets/ds001787"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds001787</span></a><span>Brandmeyer &amp; Delorme · CC0</span></li>
-    <li><a href="https://openneuro.org/datasets/ds008836"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds008836</span></a><span>Cannard, Reggente et al.</span></li>
+    <li><a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell" data-tip="485 windows · CC0 · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span><span class="t">Kaggle dataset</span></a><span>485 windows · CC0</span></li>
+    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline" data-tip="load, look, baseline · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">Starter notebook</span></a><span>load, look, baseline</span></li>
+    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-eegnet-with-gamma" data-tip="with and without gamma · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">EEGNet notebook</span></a><span>with and without gamma</span></li>
+    <li><a href="https://github.com/aeivrix/NERV" data-tip="GitHub · MIT · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span><span class="t">Code</span></a><span>GitHub · MIT</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPORT.md" data-tip="the probe-reaction study · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Report</span></a><span>the probe-reaction study</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_RESULTS.md" data-tip="every table above · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Gamma results</span></a><span>every table above</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/PREREG.md" data-tip="frozen before the labels · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Preregistration</span></a><span>frozen before the labels</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_PLAN.md" data-tip="frozen before the gamma tests · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Gamma plan</span></a><span>frozen before the gamma tests</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/DATA_NOTE.md" data-tip="the events.tsv bug · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Data note</span></a><span>the events.tsv bug</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPLICATION.md" data-tip="ds008836 · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Replication</span></a><span>ds008836</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/EXPERTISE.md" data-tip="expert vs novice, beyond sex · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Expertise</span></a><span>expert vs novice, beyond sex</span></li>
+    <li><a href="https://openneuro.org/datasets/ds001787" data-tip="Brandmeyer & Delorme · CC0 · opens openneuro.org"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds001787</span></a><span>Brandmeyer &amp; Delorme · CC0</span></li>
+    <li><a href="https://openneuro.org/datasets/ds008836" data-tip="Cannard, Reggente et al. · opens openneuro.org"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds008836</span></a><span>Cannard, Reggente et al.</span></li>
   </ul>
 
   <h2 id="summary">Summary</h2>
@@ -491,12 +511,36 @@ $("chart").addEventListener("mouseleave", () => ($("tip").hidden = true));
 addEventListener("resize", () => sess && draw());
 addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body && sess) { e.preventDefault(); setPlaying(!playing); } });
 
-// toc: bold the section you're reading
-const links = [...document.querySelectorAll("#toc a")], heads = links.map((a) => document.querySelector(a.hash));
-addEventListener("scroll", () => {
+// toc: highlight the file you're reading, open only its folder, count progress
+const links = [...document.querySelectorAll("#toc a[href^='#']:not(.root)")], heads = links.map((a) => document.querySelector(a.hash));
+let manual = false;
+document.querySelectorAll("#toc summary").forEach((sm) => sm.addEventListener("click", (e) => { if (e.target.closest("a")) { e.preventDefault(); location.hash = e.target.closest("a").hash; return; } manual = true; }));
+function spy() {
   const i = heads.findLastIndex((h) => h.getBoundingClientRect().top < 140);
-  links.forEach((a, j) => a.classList.toggle("on", j === i));
-}, { passive: true });
+  links.forEach((a, j) => { const el = a.parentElement.tagName === "SUMMARY" ? a.parentElement : a; el.classList.toggle("on", j === i); });
+  const open = i < 0 ? null : links[i].closest("details");
+  if (!manual) document.querySelectorAll("#toc details").forEach((d) => (d.open = d === open));
+  const doc = document.documentElement;
+  $("pct").textContent = `${Math.round(Math.min(1, scrollY / (doc.scrollHeight - innerHeight)) * 100)}% read`;
+}
+addEventListener("scroll", () => { manual = false; spy(); }, { passive: true });
+spy();
+
+// tooltips: anything with data-tip, on hover or keyboard focus
+const tt = Object.assign(document.createElement("div"), { id: "tt", role: "tooltip" });
+document.body.append(tt);
+function tipOn(e) {
+  const el = e.target.closest?.("[data-tip]"); if (!el) return;
+  tt.textContent = el.dataset.tip; tt.classList.add("show");
+  const r = el.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
+  if (el.closest("#toc")) { tt.style.left = `${$("toc").getBoundingClientRect().right + 12}px`; tt.style.top = `${r.top + r.height / 2 - h / 2}px`; return; }  // beside the tree, not over it
+  tt.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  tt.style.top = `${r.top - h - 8 < 64 ? r.bottom + 8 : r.top - h - 8}px`;
+}
+const tipOff = (e) => { if (!e.relatedTarget?.closest?.("[data-tip]") || e.type === "focusout") tt.classList.remove("show"); };
+addEventListener("pointerover", tipOn); addEventListener("focusin", tipOn);
+addEventListener("pointerout", tipOff); addEventListener("focusout", tipOff);
+addEventListener("scroll", () => tt.classList.remove("show"), { passive: true });
 document.querySelectorAll(".cp").forEach((b) => (b.onclick = () => {
   const t = b.nextElementSibling.textContent, html = b.innerHTML;
   navigator.clipboard.writeText(t).then(() => { b.innerHTML = ICON.check; setTimeout(() => (b.innerHTML = html), 1200); });
