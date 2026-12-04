@@ -342,7 +342,7 @@ X, y, groups = d[<span class="s">"pre"</span>], d[<span class="s">"y"</span>], d
   <h3 id="notebooks">The Notebooks</h3>
   <p>The starter loads the data, plots the spectrum before each kind of answer, and trains a baseline that scores 0.56 from those files alone. Can you beat it?</p>
   <figure class="embed"><iframe src="https://www.kaggle.com/embed/algorithmicbit/nerv-starter-look-load-baseline" title="NERV starter notebook on Kaggle" loading="lazy" height="560"></iframe></figure>
-  <p>The EEGNet notebook trains a deep model on the raw windows, with and without gamma, on a Kaggle T4. It's still running; the results land here when it finishes.</p>
+  <p>The EEGNet notebook trains a deep model on the raw windows, with and without gamma, on a Kaggle T4 (an hour and a half). It lands at chance both ways: 0.49 without gamma and 0.47 with it. Simple band power (0.60) beats it: with 485 probes, the deep model doesn't find what the band power does.</p>
   <figure class="embed"><iframe src="https://www.kaggle.com/embed/algorithmicbit/nerv-eegnet-with-gamma" title="NERV EEGNet notebook on Kaggle" loading="lazy" height="460"></iframe></figure>
 
   <h3 id="yours">Your Own Recording</h3>

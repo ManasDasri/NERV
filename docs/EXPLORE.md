@@ -16,7 +16,8 @@ Same 490 probes and the same leave-one-subject-out validation as stage 3.
   the reaction to the voice. EEGNet's interval includes chance.
 - **For the pre-probe window, simple band power works best.** Covariance geometry
   scores lower, which fits a signal that lives in power, not in channel coupling.
-- **Skipped:** EEGNet on the 10 s pre window (~8 h on a laptop CPU).
+- **EEGNet on the 10 s pre window:** skipped here (~8 h on a laptop CPU), later run on a
+  Kaggle T4 in stage 9. It scores at chance (0.49); see `GAMMA_RESULTS.md`.
 
 ## Is model A a drowsiness meter? (`explore.py`, `results/tables/controls.csv`)
 

@@ -127,6 +127,22 @@ Stage 4's test (leave-one-person-out, with expert labels shuffled within sex):
 - Adding gamma to model A's features doesn't beat sex.
 - Same verdict as stage 4.
 
+## EEGNet, with and without gamma
+
+Secondary test, run on a Kaggle T4 (`notebooks/eegnet_gamma.ipynb`,
+[public run](https://www.kaggle.com/code/algorithmicbit/nerv-eegnet-with-gamma)). Stock
+settings, leave-one-subject-out, the same 485 probes. Table: `eegnet_kaggle.csv`.
+
+| input | within-subject AUC | 95% CI | minutes on the T4 |
+|---|---|---|---|
+| pre (0.1–40 Hz, 128 Hz) | 0.492 | 0.429–0.578 | 24 |
+| pre_gamma (1 Hz to Nyquist, 256 Hz) | 0.467 | 0.398–0.541 | 67 |
+
+- **Both sit at chance.** Band power with shrinkage LDA (model A, 0.597) beats the deep
+  model on these windows. With 485 probes, EEGNet doesn't find the effect.
+- **Keeping gamma doesn't help EEGNet either**, which matches G4.
+- No permutation test was run: neither score is above 0.5.
+
 ## What this means
 
 - **Med-EEG's abstract:**
@@ -137,4 +153,4 @@ Stage 4's test (leave-one-person-out, with expert labels shuffled within sex):
   and concentration. Med-EEG's label bug hid it. It holds in one dataset, and the
   second lab doesn't confirm it. Treat it as a lead, not a biomarker.
 - **Expertise is still sex.**
-- **Pending:** EEGNet on the T4.
+- **EEGNet** scores at chance with or without gamma (0.49 and 0.47).
