@@ -2,7 +2,7 @@
 BIDS ?= data/raw/ds001787
 JOBS ?= 4
 
-.PHONY: setup data labels preprocess features models expertise explore replicate gamma biomarker kaggle demo figures test lint lab
+.PHONY: setup data labels preprocess features models expertise explore replicate gamma biomarker kaggle gamma-replicate demo figures test lint lab
 
 setup:            ## install the pinned environment from uv.lock
 	uv sync
@@ -47,6 +47,10 @@ biomarker: gamma features  ## stage 9b: med-eeg's claims re-tested (docs/GAMMA_P
 
 kaggle: gamma     ## stage 9c: pre windows for notebooks/eegnet_gamma.ipynb -> data/processed/eegnet_pre.npz
 	uv run python -m probe_eeg.deep --export data/processed/eegnet_pre.npz
+
+gamma-replicate: gamma  ## stage 9d: g1 on ds008836 + expertise with gamma -> results/tables/
+	uv run python -m probe_eeg.replicate --gamma
+	uv run python -m probe_eeg.expertise --gamma data/processed/gamma_features.csv
 
 demo: features    ## the meter swept over every session -> results/demo/ (open index.html)
 	uv run python -m probe_eeg.meter --replay

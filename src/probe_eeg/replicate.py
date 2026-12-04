@@ -10,14 +10,18 @@ import mne
 import numpy as np
 import pandas as pd
 
+from probe_eeg.biomarker import lme, zwithin
 from probe_eeg.features import features
 from probe_eeg.figures import erp_figure
 from probe_eeg.models import dataset, evaluate
 from probe_eeg.preprocess import MAX_BAD, PRE, PROBE, UNKNOWN_QA_S, VERSION, clean, epoch
+from probe_eeg.spectral import HIGH, power
+from probe_eeg.spectral import features as gamma_features
 
 mne.set_log_level("error")
 BLOCKS = ("silent_probe", "sapo_probe")  # prompted blocks only; "emerge" reports are self-timed
 N1_AFTER_SOUND_S = 0.1  # the textbook n1 latency, used to turn the measured n1 into a delay
+GAMMA_60 = {"band": (1.0, None), "notch": (60.0, 120.0)}  # santa monica mains
 
 
 def prompts(events: Path) -> pd.DataFrame:
@@ -45,7 +49,16 @@ def prompts(events: Path) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["block", "probe", "onset_s", "depth", "qa_s"])
 
 
-def run(bids: Path, sub: str, ses: str, out: Path) -> list[dict]:
+def emg_meter(emg: mne.io.Raw | None, onsets: np.ndarray) -> np.ndarray:
+    """log10 65-95 hz power on the real emg leads over each 10 s pre window."""
+    if emg is None:
+        return np.full(len(onsets), np.nan)
+    x, sf = emg.filter(1.0, None).notch_filter(GAMMA_60["notch"]).get_data(), emg.info["sfreq"]
+    i = np.round((onsets + PRE[0]) * sf).astype(int)[:, None] + np.arange(int(10 * sf))
+    return np.log10(power(x[:, i], sf, HIGH).mean(0))
+
+
+def run(bids: Path, sub: str, ses: str, out: Path, gamma: bool = False) -> list[dict]:
     """clean and epoch each prompted block in one session (cropped: 90 min -> ~35)."""
     name = f"{sub}_{ses}_task-meditation"
     eeg = bids / sub / ses / "eeg"
@@ -62,16 +75,23 @@ def run(bids: Path, sub: str, ses: str, out: Path) -> list[dict]:
         stop = p.onset_s.max() + PROBE[1] + 30
         raw = mne.io.read_raw_eeglab(eeg / f"{name}_eeg.set", preload=False)
         chans = pd.read_csv(eeg / f"{name}_channels.tsv", sep="\t")
+        emg = chans.name[chans.type == "EMG"].tolist() if gamma else []
         raw = (
-            raw.pick(chans.name[chans.type == "EEG"].tolist())
+            raw.pick(chans.name[chans.type == "EEG"].tolist() + emg)
             .crop(start, min(stop, raw.times[-1]))
             .load_data()
+            .set_channel_types(dict.fromkeys(emg, "emg"))
+            .resample(256)
         )
-        raw = mne.add_reference_channels(raw.resample(256), "FCz")  # online ref, back in play
+        muscle = raw.copy().pick(emg) if emg else None
+        raw = mne.add_reference_channels(raw.pick("eeg"), "FCz")  # online ref, back in play
         raw.set_montage("standard_1005")
-        raw, qc = clean(raw)
+        raw, qc = clean(raw, **(GAMMA_60 if gamma else {}))
         rel = p.assign(onset_s=p.onset_s - start, subject=sub, session=ses)
         ep = epoch(raw, rel, rel.onset_s.to_numpy())
+        assert len(ep) == len(rel), "an epoch fell off the crop"
+        if gamma:
+            ep.metadata = ep.metadata.assign(**{"g.emg": emg_meter(muscle, rel.onset_s.to_numpy())})
 
         tmp = out / f"{stem}.part-epo.fif"
         ep.save(tmp, overwrite=True)
@@ -85,14 +105,36 @@ def run(bids: Path, sub: str, ses: str, out: Path) -> list[dict]:
     return qcs
 
 
+def gamma_replication(qc: pd.DataFrame, out: Path) -> pd.DataFrame:
+    """g1 on ds008836 (docs/GAMMA_PLAN.md): depth ~ ratio + pac + time, then + the real emg."""
+    rows = []
+    for r in qc[qc.usable].itertuples():
+        ep = mne.read_epochs(out / f"{r.subject}_{r.session}_{r.block}-epo.fif")
+        md = ep.metadata.assign(session=f"{r.session}_{r.block}")  # one recording = one block
+        ep.metadata = md
+        f = gamma_features(ep)
+        rows.append(f.assign(depth=md.depth.to_numpy(), onset_s=md.onset_s.to_numpy()))
+    z = zwithin(pd.concat(rows, ignore_index=True).query("g_clean").reset_index(drop=True))
+    return pd.concat(
+        [
+            lme(z, "G1 ds008836", "depth ~ ratio + pac + time"),
+            lme(z, "G1 ds008836 + emg", "depth ~ ratio + pac + time + emg"),
+            lme(z, "explore: gamma or theta", "depth ~ gamma + theta + time"),
+        ],
+        ignore_index=True,
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--bids", type=Path, default=Path("data/raw/ds008836"))
-    ap.add_argument("--out", type=Path, default=Path("data/interim/ds008836"))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--gamma", action="store_true", help="gamma-kept clean + the g1 replication")
     ap.add_argument("--jobs", type=int, default=3)  # 16 gb laptop; each job holds a 35 min block
     ap.add_argument("--perm", type=int, default=1000)
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
+    a.out = a.out or Path("data/interim/ds008836" + ("_gamma" if a.gamma else ""))
 
     people = pd.read_csv(a.bids / "participants.tsv", sep="\t")
     subs = people[people.in_analysis == "yes"].participant_id  # the authors' own inclusion
@@ -100,13 +142,17 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(a.jobs) as pool:
         jobs = [
-            pool.submit(run, a.bids, s, ses.name, a.out)
+            pool.submit(run, a.bids, s, ses.name, a.out, a.gamma)
             for s in subs
             for ses in sorted((a.bids / s).glob("ses-*"))
         ]
         qc = pd.DataFrame([q for j in jobs for q in j.result()])
     qc.to_csv(a.out / "qc.csv", index=False)
     print(qc.drop(columns="bad_channels").to_string(index=False))
+    if a.gamma:
+        tests = gamma_replication(qc, a.out)
+        tests.to_csv("results/tables/ds008836_gamma.csv", index=False)
+        return print(tests.round(4).to_string(index=False))
 
     # where does the prompt's voice land? measured label-blind, like the 0.59 s in ds001787.
     fig = Path("results/figures/ds008836_erp_qc.png")

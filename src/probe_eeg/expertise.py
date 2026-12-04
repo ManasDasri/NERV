@@ -15,13 +15,14 @@ from probe_eeg.features import MAX_ERP_UV
 from probe_eeg.models import lda
 
 SETS = {"pre": ("pre.",), "probe": ("probe.",), "both": ("pre.", "probe.")}
+GAMMA_SETS = {"gamma": ("g.gamma.", "g.high."), "pre+gamma": ("pre.", "g.gamma.", "g.high.")}
 N_PERM, SEED = 1000, 42
 
 
 def people(df: pd.DataFrame) -> pd.DataFrame:
     """one row per person: raw feature means over clean probes (traits live between people)."""
-    df = df[df.pre_clean & df.probe_clean & (df.erp_dev_uv < MAX_ERP_UV)]
-    feats = df.columns[df.columns.str.startswith(("pre.", "probe."))]
+    df = df[df.pre_clean & df.probe_clean & (df.erp_dev_uv < MAX_ERP_UV) & df.get("g_clean", True)]
+    feats = df.columns[df.columns.str.contains(".", regex=False)]
     p = (
         df.groupby("subject")[list(feats)]
         .mean()
@@ -54,7 +55,7 @@ def p_value(X, y, strata, auc, n_perm) -> float:
     return (1 + np.sum(nulls >= auc)) / (1 + n_perm)
 
 
-def evaluate(p: pd.DataFrame, n_perm: int = N_PERM) -> tuple[pd.DataFrame, pd.DataFrame]:
+def evaluate(p: pd.DataFrame, n_perm: int = N_PERM, sets: dict = SETS):
     """-> (one row per feature set x target, one row per person with every score)."""
     rows, scores = [], p[["group", "sex"]].copy()
     anyone = np.zeros(len(p))  # one stratum = a plain shuffle across people
@@ -63,7 +64,7 @@ def evaluate(p: pd.DataFrame, n_perm: int = N_PERM) -> tuple[pd.DataFrame, pd.Da
     )
     for target in ("expert", "male"):
         y = p[target].to_numpy()
-        for name, prefixes in SETS.items():
+        for name, prefixes in sets.items():
             X = p.loc[:, p.columns.str.startswith(prefixes)].to_numpy()
             s = scores[f"{target}_{name}"] = lopo(X, y)
             auc = roc_auc_score(y, s)
@@ -86,12 +87,16 @@ def main() -> None:
     ap.add_argument("--features", type=Path, default=Path("data/processed/features.csv"))
     ap.add_argument("--out", type=Path, default=Path("results/tables"))
     ap.add_argument("--perm", type=int, default=N_PERM)
+    ap.add_argument("--gamma", type=Path, help="stage 9: retest with gamma_features.csv added")
     a = ap.parse_args()
 
-    summary, scores = evaluate(people(pd.read_csv(a.features)), a.perm)
+    df, tag = pd.read_csv(a.features), ""
+    if a.gamma:
+        df, tag = df.merge(pd.read_csv(a.gamma), on=["subject", "session", "probe"]), "_gamma"
+    summary, scores = evaluate(people(df), a.perm, GAMMA_SETS if a.gamma else SETS)
     a.out.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(a.out / "expertise_summary.csv", index=False)
-    scores.to_csv(a.out / "expertise_scores.csv", index_label="subject")
+    summary.to_csv(a.out / f"expertise{tag}_summary.csv", index=False)
+    scores.to_csv(a.out / f"expertise{tag}_scores.csv", index_label="subject")
     print(summary.round(3).to_string(index=False))
     print("\nThe tie-breakers (sex says one thing, group another):")
     print(scores[scores.odd_one_out].filter(regex="group|sex|^expert_").round(2).to_string())

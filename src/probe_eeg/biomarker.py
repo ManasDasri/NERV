@@ -16,7 +16,6 @@ from probe_eeg.models import MIN_PER_CLASS, N_PERM, dataset, evaluate, lda
 from probe_eeg.spectral import KEY, MINIMAL
 
 SETS = {"A": ("pre.",), "pair": ("g.ratio", "g.pac"), "A+G": ("pre.", "g.gamma.", "g.high.")}
-PREDICTORS = ["ratio", "pac", "high_ratio", "midline_theta", "muscle", "time"]
 
 
 def load(features: Path, gamma: Path) -> pd.DataFrame:
@@ -25,17 +24,15 @@ def load(features: Path, gamma: Path) -> pd.DataFrame:
 
 
 def zwithin(d: pd.DataFrame) -> pd.DataFrame:
-    """short names, each z-scored within its recording over every clean probe, labels unseen."""
-    x = d[[f"g.{c}" for c in PREDICTORS[:-1]]].set_axis(PREDICTORS[:-1], axis=1)
-    x["time"] = d.onset_s
+    """g.<name> -> <name>, z-scored within each recording over all clean probes, labels unseen."""
+    x = d.filter(regex=r"^g\.[a-z_]+$").rename(columns=lambda c: c[2:])
     gamma = np.log10((10 ** d[[f"g.gamma.{c}" for c in MINIMAL]]).mean(1))  # fz+pz, as in ratio
-    x["gamma"], x["theta"] = gamma, gamma - np.log10(d["g.ratio"])  # the ratio, taken apart
+    x = x.assign(time=d.onset_s, gamma=gamma, theta=gamma - np.log10(d["g.ratio"]))
     g = x.groupby([d.subject, d.session])
     z = (x - g.transform("mean")) / g.transform("std")
-    ica = (d.n_ica_muscle - d.n_ica_muscle.mean()) / d.n_ica_muscle.std()  # per recording: grand z
-    return pd.concat(
-        [d[["subject", "group", "sex", "q1", "q2"]], z, ica.rename("ica_muscle")], axis=1
-    )
+    if "n_ica_muscle" in d:  # one count per recording: grand z
+        z["ica_muscle"] = (d.n_ica_muscle - d.n_ica_muscle.mean()) / d.n_ica_muscle.std()
+    return pd.concat([d.loc[:, ~d.columns.str.contains(".", regex=False)], z], axis=1)
 
 
 def lme(d: pd.DataFrame, test: str, formula: str, re: str | None = None) -> pd.DataFrame:
