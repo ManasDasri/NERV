@@ -140,3 +140,11 @@ How each primary test is decided:
   parts, for q1 and q2. It is labelled as such in the tables and in
   [GAMMA_RESULTS.md](GAMMA_RESULTS.md).
 - The primary and secondary tests ran as frozen.
+- **Before the ds008836 and expertise runs** (written after the ds001787 unblinding,
+  committed before either ran):
+  - G1 on ds008836 predicts a **negative** ratio slope on depth. Med-EEG pre-registered
+    this, and ds001787's G1 found it. It is tested two-sided at p < 0.05.
+  - The EMG model must keep the sign.
+  - Expertise uses separate sets: `gamma` (`g.gamma.*` + `g.high.*`) and
+    `pre+gamma`, with person-level means over gamma-clean probes. The stage 4 table
+    is left untouched.

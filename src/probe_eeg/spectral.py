@@ -70,7 +70,9 @@ def features(ep: mne.Epochs) -> pd.DataFrame:
     }
     out |= {f"g.gamma.{c}": np.log10(ga[:, i]) for c, i in idx.items()}
     out |= {f"g.high.{c}": np.log10(hi[:, i]) for c, i in idx.items()}
-    md = ep.metadata.reset_index(drop=True)[KEY].assign(g_clean=ep.metadata.pre_clean.to_numpy())
+    md = ep.metadata.reset_index(drop=True)
+    md = md[KEY + [c for c in md if c.startswith("g.")]]  # e.g. ds008836's real emg
+    md["g_clean"] = ep.metadata.pre_clean.to_numpy()
     return pd.concat([md, pd.DataFrame(out)], axis=1)
 
 
