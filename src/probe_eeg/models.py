@@ -22,7 +22,7 @@ N_PERM, N_BOOT, SEED = 1000, 10_000, 42
 def dataset(df: pd.DataFrame) -> pd.DataFrame:
     """same probes for a, b and c (every window clean); features z-scored per recording."""
     df = df[df.pre_clean & df.probe_clean & (df.erp_dev_uv < MAX_ERP_UV)].reset_index(drop=True)
-    feats = df.columns[df.columns.str.startswith(("pre.", "probe."))]
+    feats = df.columns[df.columns.str.contains(".", regex=False)]  # dotted = feature
     g = df.groupby(["subject", "session"])[feats]
     # scaled on every clean probe, fence-sitters too: no label ever touches the scaling.
     z = ((df[feats] - g.transform("mean")) / g.transform("std")).fillna(0.0)
@@ -31,11 +31,15 @@ def dataset(df: pd.DataFrame) -> pd.DataFrame:
     return df.dropna(subset=["y"]).astype({"y": int}).reset_index(drop=True)
 
 
+def lda() -> LinearDiscriminantAnalysis:
+    """shrinkage is auto and priors equal, so there is no knob to peek at."""
+    return LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=[0.5, 0.5])
+
+
 def loso(X: np.ndarray, y: np.ndarray, groups: np.ndarray) -> np.ndarray:
-    """out-of-subject scores; >0 leans mind wandering. shrinkage is auto, so no knob to peek at."""
-    lda = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=[0.5, 0.5])
+    """out-of-subject scores; >0 leans mind wandering."""
     return cross_val_predict(
-        lda, X, y, groups=groups, cv=LeaveOneGroupOut(), method="decision_function"
+        lda(), X, y, groups=groups, cv=LeaveOneGroupOut(), method="decision_function"
     )
 
 
@@ -70,13 +74,13 @@ def bootstrap_ci(per: pd.Series, pairs: pd.Series) -> tuple[float, float]:
     return tuple(np.percentile((a * w).sum(1) / w.sum(1), [2.5, 97.5]))
 
 
-def evaluate(df: pd.DataFrame, n_perm: int = N_PERM):
+def evaluate(df: pd.DataFrame, n_perm: int = N_PERM, models: dict = MODELS):
     """-> (per-probe scores, per-subject aucs, one summary row per model)."""
     y, groups = df.y.to_numpy(), df.subject.to_numpy()
     counts = df.groupby("subject").y.agg(n_mw="sum", n=len)
     pairs = counts.n_mw * (counts.n - counts.n_mw)
     scores, per_subject, rows = df[["subject", "session", "probe", "y"]].copy(), {}, []
-    for name, prefixes in MODELS.items():
+    for name, prefixes in models.items():
         X = df.loc[:, df.columns.str.startswith(prefixes)].to_numpy()
         s = scores[name] = loso(X, y, groups)
         auc, per_subject[name] = within_auc(y, s, groups)

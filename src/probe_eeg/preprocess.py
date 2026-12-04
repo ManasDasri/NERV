@@ -22,6 +22,7 @@ MAX_BAD = 12  # 13+ dead channels (>20%) and the recording sits out
 MAX_P2P_V = 150e-6  # past this (above 1 hz) it's a jaw, not a thought
 UNKNOWN_QA_S = 27.0  # probe with no log entry: assume a 99th-percentile chatterbox
 N_ICA = 25
+GAMMA = {"band": (1.0, None), "notch": (50.0, 100.0)}  # keep everything to nyquist, minus mains
 SEED = 42
 VERSION = hashlib.sha1(Path(__file__).read_bytes()).hexdigest()[:8]  # new code, new scrub
 
@@ -34,9 +35,11 @@ def load(path: Path) -> mne.io.Raw:
     return raw.set_montage(montage)
 
 
-def clean(raw: mne.io.Raw) -> tuple[mne.io.Raw, dict]:
-    """0.1-40 hz keeps the erp; ica trains on a 1 hz copy because drift confuses it."""
-    raw.filter(0.1, 40.0)
+def clean(raw: mne.io.Raw, band=(0.1, 40.0), notch=()) -> tuple[mne.io.Raw, dict]:
+    """band keeps the erp by default; ica trains on a 1 hz copy because drift confuses it."""
+    raw.filter(*band)
+    if notch:
+        raw.notch_filter(notch)
     fit = raw.copy().filter(1.0, None)
     bads = mne.preprocessing.find_bad_channels_lof(fit)
     raw.info["bads"] = fit.info["bads"] = list(bads)
@@ -58,6 +61,7 @@ def clean(raw: mne.io.Raw) -> tuple[mne.io.Raw, dict]:
         "bad_channels": ";".join(bads),
         "n_bad": len(bads),
         "n_ica_removed": len(ica.exclude),
+        "n_ica_muscle": len(muscle),
     }
 
 
@@ -96,7 +100,7 @@ def epoch(raw: mne.io.Raw, probes: pd.DataFrame, markers: np.ndarray) -> mne.Epo
     return ep
 
 
-def run(bids: Path, sub: str, ses: str, probes: pd.DataFrame, out: Path, force: bool) -> dict:
+def run(bids, sub, ses, probes: pd.DataFrame, out: Path, force: bool, gamma: bool) -> dict:
     name = f"{sub}_{ses}_task-meditation"
     target, qc_path = out / f"{name}-epo.fif", out / f"{name}-qc.json"
     if target.exists() and qc_path.exists() and not force:
@@ -105,7 +109,7 @@ def run(bids: Path, sub: str, ses: str, probes: pd.DataFrame, out: Path, force: 
             return qc  # already scrubbed by this exact code, no double-dipping
 
     eeg = bids / sub / ses / "eeg" / name
-    raw, qc = clean(load(eeg.with_name(name + "_eeg.bdf")))
+    raw, qc = clean(load(eeg.with_name(name + "_eeg.bdf")), **(GAMMA if gamma else {}))
     ep = epoch(raw, probes, read_events(eeg.with_name(name + "_events.tsv"))[0])
 
     tmp = out / f"{name}.part-epo.fif"
@@ -130,11 +134,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--bids", type=Path, default=Path("data/raw/ds001787"))
     ap.add_argument("--probes", type=Path, default=Path("data/interim/probes.csv"))
-    ap.add_argument("--out", type=Path, default=Path("data/interim/epochs"))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--gamma", action="store_true", help="keep 1 hz to nyquist for the gamma study")
     ap.add_argument("--jobs", type=int, default=4)  # ~2 gb ram each, measured
     ap.add_argument("--only", nargs="*", help="e.g. sub-001 for a quick spin")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
+    a.out = a.out or Path("data/interim/gamma_epochs" if a.gamma else "data/interim/epochs")
 
     probes = pd.read_csv(a.probes)
     probes = probes[probes.triggers_agree]  # only answers the eeg vouches for
@@ -144,7 +150,7 @@ def main() -> None:
 
     with ProcessPoolExecutor(a.jobs) as pool:
         jobs = [
-            pool.submit(run, a.bids, sub, ses, g, a.out, a.force)
+            pool.submit(run, a.bids, sub, ses, g, a.out, a.force, a.gamma)
             for (sub, ses), g in probes.groupby(["subject", "session"])
         ]
         qc = pd.DataFrame([j.result() for j in jobs])

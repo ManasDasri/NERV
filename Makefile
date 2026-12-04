@@ -2,7 +2,7 @@
 BIDS ?= data/raw/ds001787
 JOBS ?= 4
 
-.PHONY: setup data labels preprocess features models expertise explore replicate demo figures test lint lab
+.PHONY: setup data labels preprocess features models expertise explore replicate gamma biomarker demo figures test lint lab
 
 setup:            ## install the pinned environment from uv.lock
 	uv sync
@@ -36,6 +36,14 @@ explore: models   ## stage 5 (exploratory): controls, h3, riemannian + eegnet ->
 
 replicate:        ## stage 6: same pipeline on ds008836 (needs data/raw/ds008836) -> results/
 	uv run python -m probe_eeg.replicate
+
+gamma: labels     ## stage 9a: gamma-kept clean + med-eeg biomarkers, label-blind -> data/processed/
+	uv run python -m probe_eeg.preprocess --gamma --bids $(BIDS) --jobs $(JOBS)
+	uv run python -m probe_eeg.spectral
+	$(MAKE) figures
+
+biomarker: gamma features  ## stage 9b: med-eeg's claims re-tested (docs/GAMMA_PLAN.md) -> results/tables/
+	uv run python -m probe_eeg.biomarker
 
 demo: features    ## the meter swept over every session -> results/demo/ (open index.html)
 	uv run python -m probe_eeg.meter --replay
