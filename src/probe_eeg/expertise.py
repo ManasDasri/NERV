@@ -1,9 +1,4 @@
-"""Side angle: can EEG tell experts from novices, or is it just telling men from women?
-
-Experts here are 9 men / 2 women, novices 9 women / 2 men, so "male -> expert" alone
-scores 82%. The honest test shuffles expert labels *within* each sex: that null already
-knows everything sex knows, so beating it means the EEG sees expertise itself.
-"""
+"""side angle: expert vs novice, tested against a within-sex shuffle so sex can't pass as skill."""
 
 import argparse
 from pathlib import Path
@@ -24,8 +19,7 @@ N_PERM, SEED = 1000, 42
 
 
 def people(df: pd.DataFrame) -> pd.DataFrame:
-    """One row per person: mean of every feature over their clean probes. Raw, not z-scored:
-    a trait lives in exactly the between-person differences stage 3 scaled away."""
+    """one row per person: raw feature means over clean probes (traits live between people)."""
     df = df[df.pre_clean & df.probe_clean & (df.erp_dev_uv < MAX_ERP_UV)]
     feats = df.columns[df.columns.str.startswith(("pre.", "probe."))]
     p = (
@@ -37,7 +31,7 @@ def people(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def lopo(X: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Leave-one-person-out scores; >0 leans towards class 1."""
+    """leave-one-person-out scores; >0 leans towards class 1."""
     lda = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=[0.5, 0.5])
     model = make_pipeline(StandardScaler(), lda)
     return cross_val_predict(model, X, y, cv=LeaveOneOut(), method="decision_function")

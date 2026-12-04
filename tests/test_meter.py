@@ -1,4 +1,4 @@
-"""The meter reads alpha, and keeps its mouth shut during Q&A and clenches."""
+"""the meter reads alpha, and keeps its mouth shut during q&a and clenches."""
 
 import mne
 import numpy as np
@@ -6,7 +6,7 @@ import numpy as np
 from probe_eeg.meter import STEP, WIN, sweep
 
 
-class AlphaFp1:  # a "model" that only watches alpha at Fp1
+class AlphaFp1:  # a "model" that only watches alpha at fp1
     def decision_function(self, X):
         return X[:, 64]
 
@@ -23,7 +23,7 @@ def test_meter_tracks_alpha_and_skips_busy_or_noisy_windows():
     m = sweep(raw, AlphaFp1(), cols, busy=[(60.0, 80.0)])
 
     assert np.allclose(np.diff(m.t), STEP) and m.t.iloc[0] == WIN
-    assert m.score[(m.t > 60) & (m.t < 90)].isna().all()  # Q&A overlaps these readings
+    assert m.score[(m.t > 60) & (m.t < 90)].isna().all()  # q&a overlaps these readings
     assert m.score[(m.t > 250) & (m.t < 260)].isna().all()  # clench
     early, late = m.score[(m.t > 100) & (m.t < 140)], m.score[(m.t > 170) & (m.t < 240)]
     assert late.mean() > early.mean()

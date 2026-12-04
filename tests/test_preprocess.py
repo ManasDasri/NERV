@@ -1,4 +1,4 @@
-"""Checks for stage 2: the window flags decide what the models ever get to see."""
+"""checks for stage 2: the window flags decide what the models ever get to see."""
 
 import mne
 import numpy as np
@@ -29,6 +29,6 @@ def test_epoch_flags_noisy_and_crowded_windows_without_dropping_them():
     md = epoch(raw, probes, markers=probes.onset_s.to_numpy()).metadata
 
     assert md.probe_clean.tolist() == [True, False, True]  # the clench ruins probe 2 only
-    # Probe 3's pre window (65-75 s) starts while probe 2's Q&A (60-68 s) is still talking.
+    # probe 3's pre window (65-75 s) starts while probe 2's q&a (60-68 s) is still talking.
     assert md.pre_clean.tolist() == [True, True, False]
     assert md.onset_s.tolist() == [20.0, 60.0, 75.0] and PRE[0] < 0

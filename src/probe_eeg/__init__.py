@@ -1,1 +1,1 @@
-"""Probe-reaction EEG study."""
+"""probe-reaction eeg study."""

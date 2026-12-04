@@ -1,4 +1,4 @@
-"""Stage 5a (exploratory): is model A just a drowsiness meter, and does H3 hold?"""
+"""stage 5a (exploratory): is model a just a drowsiness meter, and does h3 hold?"""
 
 import argparse
 from pathlib import Path
@@ -16,8 +16,8 @@ KEY = ["subject", "session", "probe"]
 
 
 def clogit(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
-    """Within-person logistic regression (one intercept per person, never estimated)."""
-    X = df[cols].apply(lambda c: (c - c.mean()) / c.std())  # per-SD odds ratios
+    """within-person logistic regression (one intercept per person, never estimated)."""
+    X = df[cols].apply(lambda c: (c - c.mean()) / c.std())  # per-sd odds ratios
     fit = ConditionalLogit(df.y.to_numpy(), X.to_numpy(), groups=df.subject.to_numpy()).fit(
         disp=False
     )
@@ -25,7 +25,7 @@ def clogit(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 
 
 def controls(scores: pd.DataFrame, meta: pd.DataFrame) -> pd.DataFrame:
-    """Does A's score still predict mind wandering once drowsiness and time are in the room?"""
+    """does a's score still predict mind wandering once drowsiness and time are in the room?"""
     d = scores.merge(meta, on=KEY)
     d["position"] = d.groupby(["subject", "session"]).probe.rank()
     rows = []
@@ -50,7 +50,7 @@ def controls(scores: pd.DataFrame, meta: pd.DataFrame) -> pd.DataFrame:
 
 
 def h3(features: pd.DataFrame) -> pd.DataFrame:
-    """Per person: Spearman of Q2 (0-3) with the vertex N1, P2, P3 and alpha change."""
+    """per person: spearman of q2 (0-3) with the vertex n1, p2, p3 and alpha change."""
     d = features[features.pre_clean & features.probe_clean & (features.erp_dev_uv < MAX_ERP_UV)]
     d = d.dropna(subset=["q2"])
     rows = []

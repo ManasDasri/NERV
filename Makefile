@@ -1,5 +1,4 @@
-# One command per pipeline stage; each regenerates its outputs from data/raw/.
-# Point BIDS at another copy of the dataset with: make labels BIDS=/path/to/ds001787
+# one target per stage; another dataset copy: make labels BIDS=/path/to/ds001787
 BIDS ?= data/raw/ds001787
 JOBS ?= 4
 
@@ -8,30 +7,30 @@ JOBS ?= 4
 setup:            ## install the pinned environment from uv.lock
 	uv sync
 
-data:             ## download ds001787 (~6 GB) and the behavioural logs
+data:             ## download ds001787 (~6 gb) and the behavioural logs
 	uv run openneuro-py download --dataset ds001787 --target-dir $(BIDS)
 	mkdir -p data/raw/behaviour
 	curl -sL -o data/raw/behaviour/MW_Current_TextFileBIDS.zip \
 		https://s3.amazonaws.com/openneuro.org/ds001787/code/MW_Current_TextFileBIDS.zip
 
-labels:           ## stage 1: true ratings from the logs, aligned to EEG -> data/interim/
+labels:           ## stage 1: true ratings from the logs, aligned to eeg -> data/interim/
 	uv run python -m probe_eeg.labels --bids $(BIDS)
 
-preprocess: labels  ## stage 2: filter, ICA, probe-locked epochs -> data/interim/epochs/
+preprocess: labels  ## stage 2: filter, ica, probe-locked epochs -> data/interim/epochs/
 	uv run python -m probe_eeg.preprocess --bids $(BIDS) --jobs $(JOBS)
 	$(MAKE) figures
 
-features:         ## stage 3a: band power + ERP windows per probe, label-blind -> data/processed/
+features:         ## stage 3a: band power + erp windows per probe, label-blind -> data/processed/
 	uv run python -m probe_eeg.features
 
-models: features  ## stage 3b: models A/B/C, leave-one-subject-out + permutations -> results/tables/
+models: features  ## stage 3b: models a/b/c, leave-one-subject-out + permutations -> results/tables/
 	uv run python -m probe_eeg.models
 	$(MAKE) figures
 
 expertise: features  ## side angle: expert vs novice, tested beyond sex -> results/tables/
 	uv run python -m probe_eeg.expertise
 
-explore: models   ## stage 5 (exploratory): controls, H3, Riemannian + EEGNet -> results/tables/
+explore: models   ## stage 5 (exploratory): controls, h3, riemannian + eegnet -> results/tables/
 	uv run python -m probe_eeg.explore
 	uv run python -m probe_eeg.deep
 
@@ -41,7 +40,7 @@ replicate:        ## stage 6: same pipeline on ds008836 (needs data/raw/ds008836
 demo: features    ## the meter swept over every session -> results/demo/ (open index.html)
 	uv run python -m probe_eeg.meter --replay
 
-figures:          ## ERP sanity check and per-subject AUCs -> results/figures/
+figures:          ## erp sanity check and per-subject aucs -> results/figures/
 	uv run python -m probe_eeg.figures
 
 test:
