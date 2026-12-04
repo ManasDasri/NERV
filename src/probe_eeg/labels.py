@@ -1,11 +1,4 @@
-"""Recover true probe ratings from the behavioural logs and align them to the EEG.
-
-events.tsv can't be trusted for ratings: key k sends trigger 2**k, so key 0 sends
-value 1, which never appears in the event files. Answers then shift position (see
-docs/DATA.md). The logs record every key press with the question it answered (the
-`status` field), so ratings come from there. Event files are used only to find
-each probe's onset in EEG time.
-"""
+"""true probe ratings from the behavioural logs (events.tsv drops zeros, see docs/DATA.md)."""
 
 import argparse
 import re
@@ -16,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 PROBE_MARKER = 128
-MATCH_TOLERANCE_S = 1.0  # log clock vs EEG clock, after removing the constant offset
+MATCH_TOLERANCE_S = 1.0  # log clock vs eeg clock, after removing the constant offset
 MIN_MATCHED_FRACTION = 0.5  # fewer agreeing probes than this and the log is not assigned
 
 PROBE_LINE = re.compile(r"MW question asked at time\s+([\d.]+)")
@@ -25,12 +18,7 @@ LOG_NAME = re.compile(r"sub(\d+)_+(?:(\d)_)?info(_old)?\.txt$")
 
 
 def parse_log(text: str) -> pd.DataFrame:
-    """One row per probe: log time, ratings q1-q3 (NaN if unanswered), Q1 latency,
-    and qa_s, when the last key of this probe's Q&A landed.
-
-    `status` is the question being answered (1-3) when the key is pressed; status 0
-    means no question was pending. A non-digit key cancels the remaining questions.
-    """
+    """one row per probe: log time, q1-q3, q1 latency and when the q&a ended (status = question)."""
     probes = []
     for line in text.splitlines():
         if m := PROBE_LINE.search(line):
@@ -47,7 +35,7 @@ def parse_log(text: str) -> pd.DataFrame:
         elif (m := KEY_LINE.search(line)) and probes:
             key, t, status = m[1], float(m[2]), int(m[3])
             p = probes[-1]
-            if 1 <= status <= 3:  # digit answers, or a cancel: both end the Q&A
+            if 1 <= status <= 3:  # digit answers, or a cancel: both end the q&a
                 p["qa_s"] = t - p["log_t"]
             if 1 <= status <= 3 and key.isdigit() and np.isnan(p[f"q{status}"]):
                 p[f"q{status}"] = int(key)
@@ -57,7 +45,7 @@ def parse_log(text: str) -> pd.DataFrame:
 
 
 def read_events(path: Path) -> tuple[np.ndarray, list[list[int]]]:
-    """Probe onsets (s) and, per probe, the response trigger values that follow it."""
+    """probe onsets (s) and, per probe, the response trigger values that follow it."""
     ev = pd.read_csv(path, sep="\t")
     onsets, responses = [], []
     for onset, value in zip(
@@ -72,14 +60,14 @@ def read_events(path: Path) -> tuple[np.ndarray, list[list[int]]]:
 
 
 def state(df: pd.DataFrame) -> pd.Series:
-    """'mw' if Q2 >= 2, 'med' if Q1 >= 2 and Q2 <= 1, else NaN: the fence-sitters sit out."""
+    """'mw' if q2 >= 2, 'med' if q1 >= 2 and q2 <= 1, else nan: the fence-sitters sit out."""
     return pd.Series(
         np.select([df.q2 >= 2, (df.q1 >= 2) & (df.q2 <= 1)], ["mw", "med"], None), index=df.index
     )
 
 
 def triggers_agree(row: pd.Series, responses: list[int]) -> bool:
-    """Do the EEG's response triggers equal the log's non-zero answers (2**k each)?"""
+    """do the eeg's response triggers equal the log's non-zero answers (2**k each)?"""
     expected = [
         2 ** int(row[q]) for q in ("q1", "q2", "q3") if not np.isnan(row[q]) and row[q] != 0
     ]
@@ -89,7 +77,7 @@ def triggers_agree(row: pd.Series, responses: list[int]) -> bool:
 def match(
     log_t: np.ndarray, event_t: np.ndarray, offset: float, tol: float = MATCH_TOLERANCE_S
 ) -> dict[int, int]:
-    """Pair each log probe with its nearest unused EEG marker within `tol` of log + offset."""
+    """pair each log probe with its nearest unused eeg marker within `tol` of log + offset."""
     pairs, used = {}, set()
     for i in np.argsort(log_t):
         d = np.abs(event_t - (log_t[i] + offset))
@@ -102,13 +90,7 @@ def match(
 
 
 def align(log: pd.DataFrame, onsets: np.ndarray, responses: list[list[int]]):
-    """Find the clock offset between a log and a recording.
-
-    Every log/marker pairing proposes an offset. The winner has the most matched
-    probes whose EEG triggers agree with the log's answers, so a log that only shares
-    the timing schedule (schedules are seeded by subject name) loses to the real one.
-    Returns (offset_s, {log_index: event_index}, n_agreeing).
-    """
+    """clock offset with the most trigger-agreeing matches -> (offset_s, pairs, n_agreeing)."""
     log_t = log["log_t"].to_numpy()
     best = (np.nan, {}, -1)
     for offset in np.unique(np.round((onsets[None, :] - log_t[:, None]).ravel(), 1)):
@@ -146,8 +128,7 @@ def build(bids_root: Path, logs_zip: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             if best:
                 candidates.append(best)
 
-    # A recording claimed by two logs (e.g. sub23_info vs sub23_info_old) keeps the one
-    # whose answers agree with the EEG triggers.
+    # two logs, one recording (sub23_info vs _old): the trigger-agreeing one wins
     chosen = {}
     for c in candidates:
         key = (c[1], c[2])

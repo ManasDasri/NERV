@@ -1,11 +1,4 @@
-"""The demo engine: model A as a continuous mind-wandering meter over a whole session.
-
-Every 2 s it reads the last 10 s of EEG and says how "wandering-like" that looks compared
-with the rest of the session. The probes are the ground truth it gets checked against.
-
-    python -m probe_eeg.meter --bdf any_biosemi64_recording.bdf      # bring your own
-    python -m probe_eeg.meter --replay                                # all of ds001787
-"""
+"""the demo engine: model a as a 10 s sliding mind-wandering meter (--bdf yours, --replay all)."""
 
 import argparse
 import json
@@ -31,7 +24,7 @@ WIN, STEP = PRE[1] - PRE[0], 2.0  # same 10 s the model was trained on, every 2 
 
 
 def train(features: Path, leave_out: str | None = None):
-    """Model A on every labelled probe, minus one person if we're about to replay them."""
+    """model a on every labelled probe, minus one person if we're about to replay them."""
     df = dataset(pd.read_csv(features))
     df = df[df.subject != leave_out]
     cols = df.columns[df.columns.str.startswith("pre.")]
@@ -40,13 +33,13 @@ def train(features: Path, leave_out: str | None = None):
 
 
 def sweep(raw: mne.io.Raw, model, cols, busy: list[tuple[float, float]]) -> pd.DataFrame:
-    """Score every 10 s window; Q&A chatter and jaw clenches get flagged, not scored."""
+    """score every 10 s window; q&a chatter and jaw clenches get flagged, not scored."""
     sf, x = raw.info["sfreq"], raw.get_data()
     hp = raw.copy().filter(1.0, None).get_data()
     n, starts = int(WIN * sf), np.arange(0, raw.times[-1] - WIN, STEP)
     idx = (starts * sf).astype(int)[:, None] + np.arange(n)
     parts, swing = [], []
-    for i in range(0, len(idx), 100):  # 100 windows at a time; all at once is ~2 GB
+    for i in range(0, len(idx), 100):  # 100 windows at a time; all at once is ~2 gb
         parts.append(band_power(x[:, idx[i : i + 100]].transpose(1, 0, 2), sf, 512))
         swing.append(np.ptp(hp[:, idx[i : i + 100]], axis=-1).max(0))
     bp = {b: np.concatenate([q[b] for q in parts]) for b in parts[0]}
@@ -64,7 +57,7 @@ def sweep(raw: mne.io.Raw, model, cols, busy: list[tuple[float, float]]) -> pd.D
 
 
 def replay(bids: Path, sub: str, ses: str, probes: pd.DataFrame, features: Path) -> dict:
-    """One recording, scored by a model that never met this person."""
+    """one recording, scored by a model that never met this person."""
     model, cols = train(features, leave_out=sub)
     name = f"{sub}_{ses}_task-meditation"
     raw, _ = clean(load(bids / sub / ses / "eeg" / f"{name}_eeg.bdf"))
@@ -82,7 +75,7 @@ def replay(bids: Path, sub: str, ses: str, probes: pd.DataFrame, features: Path)
         "t": m.t.round(1).tolist(),
         "score": [None if np.isnan(s) else round(float(s), 3) for s in m.score],
         "probes": [
-            {k: (None if v != v else v) for k, v in r.items()}  # NaN -> null for JSON
+            {k: (None if v != v else v) for k, v in r.items()}  # nan -> null for json
             for r in p[["onset_s", "q1", "q2", "q3", "state", "reading"]]
             .round(3)
             .to_dict("records")
@@ -91,7 +84,7 @@ def replay(bids: Path, sub: str, ses: str, probes: pd.DataFrame, features: Path)
 
 
 def scorecard(sessions: list[dict]) -> dict:
-    """How well the meter's reading just before each probe matches the answer, per person."""
+    """how well the meter's reading just before each probe matches the answer, per person."""
     rows = [
         (s["subject"], p["state"] == "mw", p["reading"])
         for s in sessions

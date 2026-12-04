@@ -1,4 +1,4 @@
-"""Checks for stage 3: the features land where they should and the models can't cheat."""
+"""checks for stage 3: the features land where they should and the models can't cheat."""
 
 import mne
 import numpy as np
@@ -54,6 +54,6 @@ def test_models_find_the_reaction_and_ignore_who_wanders_more():
     s = summary.set_index("model")
     assert s.loc["B", "within_auc"] > 0.8 and s.loc["B", "p_perm"] == 0.05
     assert s.loc["C", "within_auc"] > 0.8
-    # The subject-level "wanderers look different" signal is scaled away, within and pooled.
+    # the subject-level "wanderers look different" signal is scaled away, within and pooled.
     assert abs(s.loc["A", "within_auc"] - 0.5) < 0.15 and abs(s.loc["A", "pooled_auc"] - 0.5) < 0.15
     assert per.solid.sum() >= 6

@@ -1,4 +1,4 @@
-"""The side angle's one job: catch an EEG model that only learned sex."""
+"""the side angle's one job: catch an eeg model that only learned sex."""
 
 import numpy as np
 import pandas as pd
@@ -9,7 +9,7 @@ from probe_eeg.expertise import evaluate
 def fake_people(signal: str) -> pd.DataFrame:
     rng = np.random.default_rng(1)
     expert = np.repeat([1, 0], 11)
-    male = np.r_[np.ones(9), 0, 0, 0, 0, np.zeros(7), 1, 1].astype(int)  # 9M/2F vs 9F/2M
+    male = np.r_[np.ones(9), 0, 0, 0, 0, np.zeros(7), 1, 1].astype(int)  # 9m/2f vs 9f/2m
     cause = male if signal == "sex" else expert
     x = rng.normal(size=(22, 8)) + 3.0 * cause[:, None] * (np.arange(8) < 3)
     p = pd.DataFrame(x, columns=[f"pre.alpha.{i}" for i in range(8)])

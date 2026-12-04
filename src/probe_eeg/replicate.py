@@ -1,9 +1,4 @@
-"""Stage 6: the same pipeline on ds008836 (Vipassana, depth 1-5, different lab and amps).
-
-Does "the 10 s before the prompt tells the state, the reaction to it doesn't" survive
-a new lab? Prompts here are spoken ("Please rate the depth of your meditation..."), and
-the first click never comes before ~7 s, so the reaction window is press-free again.
-"""
+"""stage 6: the same pipeline on ds008836 (vipassana, depth 1-5, another lab)."""
 
 import argparse
 import json
@@ -22,11 +17,11 @@ from probe_eeg.preprocess import MAX_BAD, PRE, PROBE, UNKNOWN_QA_S, VERSION, cle
 
 mne.set_log_level("error")
 BLOCKS = ("silent_probe", "sapo_probe")  # prompted blocks only; "emerge" reports are self-timed
-N1_AFTER_SOUND_S = 0.1  # the textbook N1 latency, used to turn the measured N1 into a delay
+N1_AFTER_SOUND_S = 0.1  # the textbook n1 latency, used to turn the measured n1 into a delay
 
 
 def prompts(events: Path) -> pd.DataFrame:
-    """One row per prompt: onset, block, depth (NaN unless 1-5), and when the Q&A ended."""
+    """one row per prompt: onset, block, depth (nan unless 1-5), and when the q&a ended."""
     ev = pd.read_csv(events, sep="\t")
     rows = []
     for block in BLOCKS:
@@ -51,7 +46,7 @@ def prompts(events: Path) -> pd.DataFrame:
 
 
 def run(bids: Path, sub: str, ses: str, out: Path) -> list[dict]:
-    """Clean and epoch each prompted block in one session (cropped: 90 min -> ~35)."""
+    """clean and epoch each prompted block in one session (cropped: 90 min -> ~35)."""
     name = f"{sub}_{ses}_task-meditation"
     eeg = bids / sub / ses / "eeg"
     table, qcs = prompts(eeg / f"{name}_events.tsv"), []
@@ -94,7 +89,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--bids", type=Path, default=Path("data/raw/ds008836"))
     ap.add_argument("--out", type=Path, default=Path("data/interim/ds008836"))
-    ap.add_argument("--jobs", type=int, default=3)  # 16 GB laptop; each job holds a 35 min block
+    ap.add_argument("--jobs", type=int, default=3)  # 16 gb laptop; each job holds a 35 min block
     ap.add_argument("--perm", type=int, default=1000)
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
@@ -113,7 +108,7 @@ def main() -> None:
     qc.to_csv(a.out / "qc.csv", index=False)
     print(qc.drop(columns="bad_channels").to_string(index=False))
 
-    # Where does the prompt's voice land? Measured label-blind, like the 0.59 s in ds001787.
+    # where does the prompt's voice land? measured label-blind, like the 0.59 s in ds001787.
     fig = Path("results/figures/ds008836_erp_qc.png")
     n1 = erp_figure(a.out, fig, n1_search=(0.05, 1.2), delay=None)
     delay = round(n1 - N1_AFTER_SOUND_S, 2)

@@ -1,4 +1,4 @@
-"""Figures for the write-up: run with `python -m probe_eeg.figures`."""
+"""figures for the write-up: run with `python -m probe_eeg.figures`."""
 
 import argparse
 from pathlib import Path
@@ -23,7 +23,7 @@ def erp_figure(
     n1_search: tuple[float, float] = (SOUND_DELAY_S + 0.05, SOUND_DELAY_S + 0.25),
     delay: float | None = SOUND_DELAY_S,
 ) -> float:
-    """Grand-average voice ERP, labels unseen (no peeking pre-registration); returns N1 (s)."""
+    """grand-average voice erp, labels unseen (no peeking pre-registration); returns n1 (s)."""
     per_subject = {}
     for f in sorted(epochs_dir.glob("*-epo.fif")):
         if ".part" in f.name:
@@ -36,7 +36,7 @@ def erp_figure(
     t = ep.times
     subs = np.array([np.concatenate(v).mean(0) for v in per_subject.values()])
     mean, sem = subs.mean(0), subs.std(0, ddof=1) / np.sqrt(len(subs))
-    win = (t > n1_search[0]) & (t < n1_search[1])  # N1 lives here
+    win = (t > n1_search[0]) & (t < n1_search[1])  # n1 lives here
     n1 = float(t[win][np.argmin(mean[win])])
 
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -58,7 +58,7 @@ def erp_figure(
 
 
 def auc_figure(table: Path, fig_path: Path) -> None:
-    """Per-subject AUC for A, B, C; a line per person, hollow = fewer than 3 of a class."""
+    """per-subject auc for a, b, c; a line per person, hollow = fewer than 3 of a class."""
     per = pd.read_csv(table, index_col="subject")
     fig, ax = plt.subplots(figsize=(5, 4))
     for _, r in per.iterrows():

@@ -1,9 +1,4 @@
-"""Stage 5b (exploratory): heavier machinery on the very same probes.
-
-Riemannian geometry (covariance matrices, the BCI-competition workhorse) and EEGNet (a
-compact CNN) get the raw signals instead of hand-made features. If the reaction to the
-voice hides something the window means missed, these are the tools that would find it.
-"""
+"""stage 5b (exploratory): riemannian + eegnet on the raw signals of the same probes."""
 
 import argparse
 from pathlib import Path
@@ -29,13 +24,12 @@ from probe_eeg.preprocess import PRE, PROBE, SOUND_DELAY_S
 
 mne.set_log_level("error")
 WINDOWS = {"pre": PRE, "probe": (SOUND_DELAY_S - 0.05, PROBE[1])}
-DECIM = 2  # 256 -> 128 Hz; the 40 Hz low-pass already happened, so no aliasing
+DECIM = 2  # 256 -> 128 hz; the 40 hz low-pass already happened, so no aliasing
 N_PERM = 200
 
 
 def load(features: Path, epochs_dir: Path) -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
-    """Signals for every clean probe (fence-sitters too, for scaling), z-scored per channel
-    within each recording. Returns metadata with y (NaN for fence-sitters) and both windows."""
+    """clean probes per window, channel z-scored per recording; y is nan for fence-sitters."""
     f = pd.read_csv(features, usecols=lambda c: "." not in c)
     f = f[f.pre_clean & f.probe_clean & (f.erp_dev_uv < MAX_ERP_UV)]
     metas, xs = [], {w: [] for w in WINDOWS}
@@ -53,7 +47,7 @@ def load(features: Path, epochs_dir: Path) -> tuple[pd.DataFrame, dict[str, np.n
 
 
 def recenter(covs: np.ndarray, recordings: np.ndarray) -> np.ndarray:
-    """Riemannian cousin of z-scoring: each recording's mean covariance becomes identity."""
+    """riemannian cousin of z-scoring: each recording's mean covariance becomes identity."""
     out = covs.copy()
     for r in np.unique(recordings):
         i = recordings == r
@@ -64,9 +58,9 @@ def recenter(covs: np.ndarray, recordings: np.ndarray) -> np.ndarray:
 
 def riemann_scores(X, y, groups, window) -> np.ndarray:
     lr = LogisticRegression(class_weight="balanced", max_iter=1000)
-    if window == "pre":  # X is already recentred covariances
+    if window == "pre":  # x is already recentred covariances
         model = make_pipeline(TangentSpace(), lr)
-    else:  # Xdawn learns ERP prototypes inside each training fold
+    else:  # xdawn learns erp prototypes inside each training fold
         model = make_pipeline(XdawnCovariances(4, estimator="oas"), TangentSpace(), lr)
     return cross_val_predict(
         model, X, y, groups=groups, cv=LeaveOneGroupOut(), method="decision_function"
@@ -74,7 +68,7 @@ def riemann_scores(X, y, groups, window) -> np.ndarray:
 
 
 class EEGNet(nn.Module):
-    """Lawhern et al. 2018, stock settings: temporal conv, depthwise spatial, separable."""
+    """lawhern et al. 2018, stock settings: temporal conv, depthwise spatial, separable."""
 
     def __init__(self, n_ch: int, k: int = 64, f1: int = 8, d: int = 2, f2: int = 16):
         super().__init__()
@@ -101,7 +95,7 @@ class EEGNet(nn.Module):
 
 
 def eegnet_scores(X, y, groups, epochs=100, device="cpu") -> np.ndarray:
-    """LOSO with fixed stock hyperparameters and a fixed epoch count: nothing tuned on test."""
+    """loso with fixed stock hyperparameters and a fixed epoch count: nothing tuned on test."""
     out = np.zeros(len(y))
     for test in np.unique(groups):
         tr, te = groups != test, groups == test
@@ -144,12 +138,12 @@ def main() -> None:
     ap.add_argument("--epochs", type=Path, default=Path("data/interim/epochs"))
     ap.add_argument("--out", type=Path, default=Path("results/tables/deep.csv"))
     ap.add_argument("--perm", type=int, default=N_PERM)
-    ap.add_argument("--device", default="cpu")  # measured: MPS is 2x slower for this tiny net
+    ap.add_argument("--device", default="cpu")  # measured: mps is 2x slower for this tiny net
     a = ap.parse_args()
 
     meta, X = load(a.features, a.epochs)
     rec = (meta.subject + meta.session).to_numpy()
-    riem = {  # Riemann eats covariances (pre) or float64 signals (probe, for Xdawn)
+    riem = {  # riemann eats covariances (pre) or float64 signals (probe, for xdawn)
         "pre": recenter(Covariances("oas").transform(X["pre"].astype(float)), rec),
         "probe": X["probe"].astype(float),
     }
@@ -170,7 +164,7 @@ def main() -> None:
         rows.append(summarise(f"riemann_{w}", y, groups, s, nulls))
         print(rows[-1], flush=True)
 
-    # ponytail: EEGNet on the 10 s pre window is ~8 h on a laptop CPU; A is settled without it
+    # ponytail: eegnet on the 10 s pre window is ~8 h on a laptop cpu; a is settled without it
     s = eegnet_scores(X["probe"][lab], y, groups, device=a.device)
     rows.append(summarise("eegnet_probe", y, groups, s))
 

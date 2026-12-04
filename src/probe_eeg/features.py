@@ -1,4 +1,4 @@
-"""Stage 3a: one row of numbers per probe -> data/processed/features.csv (labels not touched)."""
+"""stage 3a: one row of numbers per probe -> data/processed/features.csv (labels not touched)."""
 
 import argparse
 import json
@@ -16,19 +16,17 @@ mne.set_log_level("error")
 BANDS = {"theta": (4, 8), "alpha": (8, 13), "beta": (13, 30)}
 ERP = {"n1": (0.05, 0.15), "p2": (0.15, 0.25), "p3": (0.25, 0.6)}  # s after the voice lands
 BASE = (-1.05, -0.05)  # last quiet second before the trigger
-MAX_ERP_UV = 100  # textbook +-100 uV; past that the "ERP" is a sweaty electrode
+MAX_ERP_UV = 100  # textbook +-100 uv; past that the "erp" is a sweaty electrode
 
 
 def band_power(x: np.ndarray, sf: float, nperseg: int) -> dict[str, np.ndarray]:
-    """log10 Welch power per band, shape (epochs, channels)."""
+    """log10 welch power per band, shape (epochs, channels)."""
     f, p = welch(x, sf, nperseg=nperseg, axis=-1)
     return {b: np.log10(p[..., (f >= lo) & (f < hi)].mean(-1)) for b, (lo, hi) in BANDS.items()}
 
 
 def features(ep: mne.Epochs, delay: float = SOUND_DELAY_S) -> pd.DataFrame:
-    """pre.* = what the mind was doing; probe.* = how it took the interruption.
-
-    `delay` is when the voice actually reaches the ear (s after the trigger)."""
+    """pre.* = the mind before, probe.* = its reaction; delay = trigger -> voice in the ear (s)."""
     x, t, sf = ep.get_data(copy=False), ep.times, ep.info["sfreq"]
 
     def win(lo, hi):
