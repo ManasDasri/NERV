@@ -3,211 +3,392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mind Drift Replay</title>
-<meta name="description" content="Replay 37 meditation sessions through an EEG mind-wandering meter, checked against what each meditator said.">
+<title>Can your brain tell you it's drifting? · NERV</title>
+<meta name="description" content="An EEG meditation study, re-tested: does the brain's reaction to a voice probe give away the answer, and does gamma track concentration?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..500,0..100,0..1&family=Karla:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aeivrix/popconui@1.0.0/popconui.css" integrity="sha384-meEcKmnwPToqciL/LahlTV7rR9bJ4kmjnkgvmGK+aGc3niFrtjpvoKRpMarEEUoS" crossorigin="anonymous">
 <style>
-/* Layout: a night-time instrument. Hero thesis, then the player (orb + readout over a full-width trace), probe feed beside it, findings and method below. */
+/* essay layout: fixed toc on the left, one reading column, figures break out a little */
 :root {
-  --bg: #f3f2f7; --bg2: #e9e7f1; --panel: #ffffff; --ink: #191a2b; --muted: #5f6178; --rule: #dcdae6; --grid: #ebe9f2;
-  --wander: #d9772b; --wander-glow: rgba(217,119,43,.22);
-  --settle: #3f6fd1; --settle-glow: rgba(63,111,209,.20);
-  --neither: #9a9cb0; --play: #191a2b; --play-ink: #f3f2f7; --ok: #2f8f5b; --miss: #b8443c;
-  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
-  --body: "Inter", system-ui, -apple-system, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  color-scheme: light;
+  --bg: #f0f2f4; --ink: #281d1a; --sub: #373d49; --muted: #636d83; --well: #e2e4e9; --line: #99a2b2; --frame: #1f1235;
+  --wander: #e45858; --settle: #94569f; --neither: #99a2b2; --soft: #bfaca6;
+  --serif: "Recoleta", "Fraunces", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --sans: "Karla", system-ui, -apple-system, sans-serif;
+  --mono: Menlo, ui-monospace, SFMono-Regular, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0d0f1c; --bg2: #121528; --panel: #161a30; --ink: #ece9f7; --muted: #9295b4; --rule: #262b47; --grid: #1c2038;
-  --wander: #ff9f4d; --wander-glow: rgba(255,159,77,.28); --settle: #7aa2ff; --settle-glow: rgba(122,162,255,.26);
-  --neither: #6c7092; --play: #ece9f7; --play-ink: #0d0f1c; --ok: #5fd08f; --miss: #ff7a6e; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #0d0f1c; --bg2: #121528; --panel: #161a30; --ink: #ece9f7; --muted: #9295b4; --rule: #262b47; --grid: #1c2038;
-  --wander: #ff9f4d; --wander-glow: rgba(255,159,77,.28); --settle: #7aa2ff; --settle-glow: rgba(122,162,255,.26);
-  --neither: #6c7092; --play: #ece9f7; --play-ink: #0d0f1c; --ok: #5fd08f; --miss: #ff7a6e; color-scheme: dark }
-
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-a { color: var(--settle); }
-:focus-visible { outline: 2px solid var(--settle); outline-offset: 3px; border-radius: 6px; }
+html { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; scroll-padding-top: 84px; }
+body { margin: 0; }
+::selection { background: #ffd803; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* links: a highlighter sweeps across on hover, same yellow as the selection */
+main p a, main li a .t, main blockquote a, footer a { background: linear-gradient(#ffd803, #ffd803) no-repeat 0 90% / 0% 85%; transition: background-size .35s cubic-bezier(.2, .7, .3, 1); border-radius: 2px; }
+main p a:hover, main p a:focus-visible, main li a:hover .t, main li a:focus-visible .t, main blockquote a:hover, footer a:hover { background-size: 100% 85%; }
+@media (prefers-reduced-motion: reduce) { main p a, main li a .t, main blockquote a, footer a { transition: none; } }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.serif { font-family: var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; font-weight: 400; }
 
-.hero { padding-block: 56px 28px; display: grid; gap: 18px; }
-.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-h1 { font: 700 clamp(2.4rem, 7vw, 4.6rem)/0.98 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-h1 em { font-style: normal; background: linear-gradient(90deg, var(--settle), var(--wander)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lede { font-size: 1.12rem; color: var(--muted); max-width: 60ch; margin: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip { display: flex; gap: 10px; align-items: baseline; background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
-.chip b { font: 500 15px var(--mono); font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); height: 60px; }
+.bar .in { max-width: 960px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font: 400 26px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; text-decoration: none; }
+.icons { display: flex; gap: 14px; }
+.icons a { display: grid; place-items: center; width: 26px; height: 26px; }
+.icons svg { width: 24px; height: 24px; color: var(--ink); }
 
-.player { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; padding-block: 12px 8px; }
-@media (max-width: 900px) { .player { grid-template-columns: minmax(0, 1fr); } }
-.stage { background: var(--panel); border: 1px solid var(--rule); border-radius: 18px; overflow: hidden; min-width: 0; }
-.top { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; padding: 20px 20px 6px; align-items: center; }
-@media (max-width: 560px) { .top { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } }
-.orb { width: 160px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; position: relative; transition: transform .5s ease; }
-.orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--glow, transparent) 0%, transparent 70%); }
-.orb::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: var(--c, var(--neither)); box-shadow: 0 0 36px 4px var(--glow, transparent); transition: background .5s, box-shadow .5s; }
-.readout .state { font: 700 clamp(1.5rem, 3.5vw, 2.1rem)/1.1 var(--display); margin: 0; }
-.readout .num { font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.clock { font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 6px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px 14px; align-items: center; }
-button, select { font: 500 14px var(--body); color: var(--ink); background: var(--bg2); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
-select { max-width: 100%; }
-#play { background: var(--play); color: var(--play-ink); border-color: var(--play); min-width: 104px; font-weight: 600; }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; background: transparent; padding: 8px 10px; font: 500 13px var(--mono); color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--bg2); color: var(--ink); }
-.pick { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
-.trace { position: relative; padding: 0 12px 4px; }
-canvas { display: block; width: 100%; height: 240px; cursor: crosshair; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); padding: 4px 20px 16px; }
+/* nav: numbered chapters; only the chapter you're reading shows its sections; the rail fills as you read */
+.toc { position: fixed; top: 112px; left: 32px; width: 236px; padding-left: 16px; font-size: 14px; line-height: 20px; }
+.toc .rail { position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--well); border-radius: 2px; overflow: hidden; }
+.toc .rail i { display: block; width: 100%; height: 0; background: var(--ink); transition: height .15s linear; }
+.toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0; transition: color .15s; }
+.toc a:hover { color: var(--ink); }
+.toc .ch > a { display: flex; gap: 10px; color: var(--ink); opacity: .7; }
+.toc .ch > a:hover, .toc .ch.open > a { opacity: 1; }
+.toc .no { font: 11px/20px var(--mono); color: var(--muted); width: 16px; flex: none; }
+.toc .subs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.toc .subs > div { overflow: hidden; padding-left: 26px; }
+.toc .ch.open .subs { grid-template-rows: 1fr; }
+.toc .subs a { font-size: 13px; padding: 2px 0 2px 10px; border-left: 1px solid var(--line); }
+.toc a.on { color: var(--ink); }
+.toc .subs a.on { border-left: 2px solid var(--ink); padding-left: 9px; }
+.toc .ch > a.on .no { color: var(--ink); }
+@media (max-width: 1180px) { .toc { display: none; } }
+
+main { max-width: 618px; margin: 0 auto; padding: 0 20px 80px; }
+@media (min-width: 1181px) { main { margin-left: max(331px, calc(50% - 309px)); } }
+h1 { font: 400 clamp(2.6rem, 8vw, 4rem)/1 var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; margin: 72px 0 24px; letter-spacing: -.01em; }
+.dek { font: 18px/28px var(--mono); margin: 0; }
+.by { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 40px 0 56px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.by .me { display: flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; }
+.by img, .by .ph { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; background: #000; }
+h2 { font: 400 30px/48px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; margin: 96px 0 16px; }
+h3 { font: 400 24px/38px var(--sans); color: var(--sub); margin: 56px 0 12px; }
+p, ol, ul { margin: 0 0 20px; }
+li { margin-bottom: 8px; }
+ol li::marker { font: 16px var(--mono); color: var(--muted); }
+code { font: 14px/22px var(--mono); background: var(--well); padding: 1px 4px; border-radius: 2px; }
+blockquote { margin: 0 0 20px; padding-left: 16px; border-left: 3px solid var(--line); color: var(--muted); }
+pre { font: 14px/20px var(--mono); background: #fff; border: 2px solid var(--frame); border-radius: 6px; padding: 24px; overflow-x: auto; margin: 32px auto; max-width: 400px; }
+pre.wide { max-width: none; }
+pre code { background: none; padding: 0; font: inherit; }
+.k { color: var(--settle); } .c { color: var(--soft); font-style: italic; } .s { color: var(--wander); }
+
+.aside { position: relative; background: var(--well); border: 2px solid var(--ink); border-radius: 8px; padding: 32px; margin: 48px -32px; }
+.aside .q { position: absolute; top: -18px; right: 16px; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; }
+.aside .q svg { width: 22px; height: 22px; stroke-width: 2.4; }
+.aside b { display: block; margin-bottom: 16px; }
+.aside p:last-child { margin: 0; }
+@media (max-width: 700px) { .aside { margin-inline: 0; padding: 24px; } }
+
+table { width: 100%; border-collapse: collapse; margin: 24px 0 28px; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 14px; }
+td.n { font: 14px var(--mono); white-space: nowrap; }
+
+figure { margin: 48px -32px; }
+@media (max-width: 700px) { figure { margin-inline: 0; } }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; padding: 0 32px; }
+.cells { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.cell { width: 64px; height: 64px; border: 2px solid var(--sub); border-radius: 6px; display: grid; place-items: center; font: 14px var(--mono); background: #fff; }
+.cell.gone { border-style: dashed; border-color: var(--line); background: transparent; color: var(--wander); }
+.cells + .cells { margin-top: 8px; }
+.lab { font: 14px var(--mono); text-align: center; margin: 16px 0 10px; }
+
+.player { background: #fff; border: 2px solid var(--frame); border-radius: 6px; }
+.top { display: flex; align-items: center; gap: 20px; padding: 20px 24px 8px; }
+.orb { width: 56px; height: 56px; flex: none; border-radius: 50%; border: 2px solid var(--ink); background: var(--c, var(--neither)); transition: background .12s, transform .12s; }
+.state { font: 400 28px/1.1 var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; margin: 0; }
+.num { font: 13px var(--mono); color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px 12px; align-items: center; }
+button { display: inline-flex; align-items: center; gap: 6px; font: 600 15px var(--sans); color: var(--muted); background: var(--bg); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { color: var(--ink); }
+#play { background: var(--ink); color: var(--bg); min-width: 96px; }
+.seg { display: inline-flex; gap: 2px; }
+.seg button { font: 13px var(--mono); padding: 6px 9px; }
+.seg button[aria-pressed="true"] { color: var(--ink); background: var(--well); }
+.pick { display: flex; gap: 6px; margin-left: auto; }
+/* session picker: experts and novices side by side, one row per person, a chip per session with its meter's shape */
+.picker { position: static; }
+.controls { position: relative; }
+#pick { font: 13px var(--mono); }
+#pick svg { transition: transform .2s ease; }
+#pick[aria-expanded="true"] svg { transform: rotate(180deg); }  /* spin the svg, not the popcon span: that one pivots on its base */
+.panel { position: absolute; left: 16px; right: 16px; top: calc(100% - 2px); z-index: 10; max-height: 380px; overflow-y: auto; background: #fff; border: 2px solid var(--frame); border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; box-shadow: 0 14px 30px -18px rgba(31, 18, 53, .45); }
+.panel[hidden] { display: none; }
+.panel h4 { margin: 0 0 6px; font: 400 20px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; position: sticky; top: -14px; background: #fff; padding: 4px 0; }
+.panel h4 small { font: 12px var(--mono); color: var(--muted); margin-left: 6px; }
+.prow { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--well); }
+.prow > span { font: 12px var(--mono); color: var(--muted); width: 54px; flex: none; }
+.chip { font: 11px var(--mono); color: var(--ink); background: var(--bg); padding: 3px 6px; gap: 5px; border-radius: 4px; }
+.chip svg { width: 30px; height: 14px; overflow: visible; }
+.chip:hover, .chip:focus-visible { background: #ffd803; color: var(--ink); }
+.chip[aria-current="true"] { background: var(--ink); color: #fff; }
+@media (max-width: 560px) { .panel { grid-template-columns: 1fr; } }
+.trace { position: relative; padding: 0 12px; }
+canvas { display: block; width: 100%; height: 220px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); padding: 4px 24px 14px; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.feed { border-top: 2px solid var(--frame); background: var(--bg); padding: 14px 24px; border-radius: 0 0 4px 4px; }
+.tally { font: 400 22px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; }
+.tally small { display: block; font: 13px var(--sans); color: var(--muted); }
+.cards { max-height: 210px; overflow-y: auto; margin-top: 10px; display: grid; gap: 6px; }
+.card { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--line); animation: pop .3s ease both; }
+.card .when { font: 12px var(--mono); color: var(--muted); }
+@keyframes pop { from { opacity: 0 } to { opacity: 1 } }
+.empty { color: var(--muted); font-size: 13px; }
+#tt { position: fixed; z-index: 20; pointer-events: none; max-width: 280px; background: var(--ink); color: var(--bg); font: 12px/1.5 var(--mono); padding: 7px 10px; border-radius: 6px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+#tt.show { opacity: 1; transform: none; }
+abbr[data-tip] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.5 var(--mono); padding: 8px 10px; border-radius: 6px; max-width: 250px; z-index: 2; }
+@media (max-width: 560px) { .pick { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .orb, .card { transition: none !important; animation: none !important; } }
 
-.feed { background: var(--panel); border: 1px solid var(--rule); border-radius: 18px; display: flex; flex-direction: column; min-width: 0; max-height: 560px; }
-.feed header { padding: 16px 18px 12px; border-bottom: 1px solid var(--rule); }
-.feed h2 { margin: 0; font: 600 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.tally { font: 700 1.8rem/1.2 var(--display); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.tally small { font: 400 13px/1.45 var(--body); color: var(--muted); display: block; }
-.cards { overflow-y: auto; padding: 10px 12px 14px; display: grid; gap: 8px; align-content: start; }
-.card { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; font-size: 13px; animation: pop .35s ease both; }
-@keyframes pop { from { transform: translateY(6px); opacity: 0 } to { transform: none; opacity: 1 } }
-.card .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
-.tag { font: 500 11px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.verdict { font: 600 12px var(--body); }
-.empty { color: var(--muted); font-size: 13px; padding: 6px 4px; }
-
-section.block { padding-block: 52px 8px; }
-h2.sec { font: 700 clamp(1.5rem, 3.4vw, 2.1rem)/1.1 var(--display); margin: 0 0 6px; letter-spacing: -.01em; text-wrap: balance; }
-.sub { color: var(--muted); margin: 0 0 20px; max-width: 64ch; }
-.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.finding { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.finding .big { font: 700 2.4rem/1 var(--display); font-variant-numeric: tabular-nums; }
-.finding .big.null { color: var(--muted); }
-.finding h3 { margin: 0; font: 600 15px var(--body); }
-.finding p { margin: 0; color: var(--muted); font-size: 14px; }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; counter-reset: s; }
-.step { border-top: 2px solid var(--ink); padding-top: 12px; }
-.step::before { counter-increment: s; content: "0" counter(s); font: 500 12px var(--mono); color: var(--muted); }
-.step h3 { margin: 4px 0; font: 600 15px var(--body); }
-.step p { margin: 0; font-size: 14px; color: var(--muted); }
-.cmd { display: flex; gap: 8px; flex-wrap: wrap; }
-code.block { flex: 1 1 320px; min-width: 0; overflow-x: auto; white-space: nowrap; font: 13px var(--mono); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 14px; }
-footer { padding-block: 52px 40px; color: var(--muted); font-size: 13px; }
-footer .wrap > div { border-top: 1px solid var(--rule); padding-top: 18px; }
-.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.5 var(--mono); padding: 8px 10px; border-radius: 8px; max-width: 250px; z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .orb, .orb::after, .card { transition: none !important; animation: none !important; } }
+.links { list-style: none; padding: 0; }
+.links li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 0; margin: 0; flex-wrap: wrap; }
+.links a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.links a .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.links span { color: var(--muted); font-size: 14px; }
+.links a span.t { color: var(--ink); font-size: 16px; }
+.embed iframe { display: block; width: 100%; border: 2px solid var(--frame); border-radius: 6px; background: #fff; }
+pre { position: relative; }
+.cp { position: absolute; top: 10px; right: 10px; padding: 6px; background: var(--bg); }
+footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div class="eyebrow">OpenNeuro ds001787 · 37 sessions · 22 meditators · 64-channel EEG</div>
-    <h1>Mind <em>Drift</em> Replay</h1>
-    <p class="lede">Every 30–90 seconds a voice asked meditators whether their mind had wandered. Press play to watch a 10-second EEG meter run through a whole session, and see whether it agrees with what they said.</p>
-    <div class="chips">
-      <span class="chip">reaction to the voice → answer <b>0.49</b></span>
-      <span class="chip">10 s before → answer <b>0.60</b></span>
-      <span class="chip">EEG → sex <b>0.92</b></span>
-      <span class="chip">chance <b>0.50</b></span>
-    </div>
-  </header>
 
-  <div class="player">
-    <div class="stage">
+<div class="bar"><div class="in">
+  <a class="logo" href="#top" data-tip="Back to the top">NERV</a>
+  <nav class="icons" aria-label="Elsewhere">
+    <a href="https://github.com/aeivrix/NERV" aria-label="GitHub repository" data-tip="Code, reports and preregistrations on GitHub"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span></a>
+    <a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell" aria-label="Kaggle dataset" data-tip="The 485 windows as a Kaggle dataset"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span></a>
+    <a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline" aria-label="Kaggle starter notebook" data-tip="The starter notebook on Kaggle"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span></a>
+  </nav>
+</div></div>
+
+<nav class="toc" aria-label="Contents" id="toc">
+  <div class="rail" aria-hidden="true"><i id="bar"></i></div>
+  <div class="ch"><a href="#probe" data-tip="Three questions every 30–90 s"><span class="no">01</span>The Voice Probe</a>
+    <div class="subs"><div><a href="#labels" data-tip="How events.tsv loses every zero">A Label Bug</a></div></div>
+  </div>
+  <div class="ch"><a href="#reaction" data-tip="Does hearing the question give the answer away?"><span class="no">02</span>Listening to the Reaction</a>
+  </div>
+  <div class="ch"><a href="#before" data-tip="The weak clue, turned into a meter"><span class="no">03</span>The 10 Seconds Before</a>
+    <div class="subs"><div><a href="#replay" data-tip="Play any of the 37 sessions">The Replay</a><a href="#meter" data-tip="Clean, read, score, sweep">How the Meter Works</a></div></div>
+  </div>
+  <div class="ch"><a href="#gamma" data-tip="Med-EEG's claim, re-tested"><span class="no">04</span>Gamma, the Other Way Round</a>
+    <div class="subs"><div><a href="#muscle" data-tip="Three checks against jaw tension">Is It Muscle?</a><a href="#bug" data-tip="True vs positional labels">What the Bug Hid</a><a href="#second" data-tip="The ds008836 replication">A Second Lab</a></div></div>
+  </div>
+  <div class="ch"><a href="#experts" data-tip="Mostly sex"><span class="no">05</span>What "Expert" Decoders Read</a>
+  </div>
+  <div class="ch"><a href="#try" data-tip="Data, notebooks, code"><span class="no">06</span>Try It Yourself</a>
+    <div class="subs"><div><a href="#dataset" data-tip="485 windows on Kaggle">The Dataset</a><a href="#notebooks" data-tip="Starter and EEGNet, embedded">The Notebooks</a><a href="#yours" data-tip="Run the meter on a BioSemi file">Your Own Recording</a><a href="#everything" data-tip="Every link for the project">Everything Else</a></div></div>
+  </div>
+  <div class="ch"><a href="#summary" data-tip="Five lines"><span class="no">07</span>Summary</a>
+  </div>
+</nav>
+
+<main id="top">
+  <h1>Can your brain tell you it's drifting?</h1>
+  <p class="dek">Re-testing a meditation EEG study, one voice probe at a time.</p>
+
+  <div class="by">
+    <a class="me" href="https://github.com/aeivrix" data-tip="aeivrix on GitHub"><img src="pfp.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))">aeivrix</a>
+    <span data-tip="Numbers on this page match the repo on this date">Last updated December 4, 2026</span>
+  </div>
+
+  <p>Meditation is mostly the act of noticing your mind has wandered off, and bringing it back. The hard part for science is that wandering is <em>private</em>. The only way to know when it happened is to interrupt someone and ask.</p>
+  <p>That's exactly what <a href="https://openneuro.org/datasets/ds001787">OpenNeuro ds001787</a> did. 24 meditators sat with 64 <abbr tabindex="0" data-tip="Electroencephalography: tiny voltages from electrodes on the scalp, 256 samples a second here">EEG</abbr> electrodes on their heads while a recorded voice cut in every 30 to 90 seconds and asked three questions. NERV takes those recordings and asks two things of them:</p>
+  <ol>
+    <li>Does the brain's <em>reaction</em> to the voice give away the answer, in the second before the person replies?</li>
+    <li>Do gamma and theta rhythms track how focused someone is, as an earlier project, Med-EEG, claimed?</li>
+  </ol>
+  <p>The main tests below were <abbr tabindex="0" data-tip="Committed before any model saw real labels, so the commit date is the timestamp">frozen in git</abbr> before they saw a real label, and anything added later is marked exploratory. Where something didn't work, it's reported as not working.</p>
+
+  <h2 id="probe">The Voice Probe</h2>
+  <p>Each probe asked for three ratings from 0 to 3:</p>
+  <ol>
+    <li><b>Depth:</b> how deep was your meditation?</li>
+    <li><b>Wandering:</b> how much was your mind wandering?</li>
+    <li><b>Drowsiness:</b> how sleepy were you?</li>
+  </ol>
+  <p>A probe counts as <b>mind wandering</b> when wandering is 2 or more, and as <b>meditating</b> when depth is 2 or more and wandering is 1 or less. Everything in between is left out of the yes/no tests.</p>
+  <p>One detail matters for everything that follows: the voice doesn't start at its trigger. It reaches the ear <code>0.59 s</code> later, which I measured from the brain's own auditory response. Every reaction feature is timed from there.</p>
+
+  <h3 id="labels">A Label Bug</h3>
+  <p>The dataset ships an <code>events.tsv</code> file with every answer as a trigger. The obvious way to read it is by position: the first trigger after a probe is question 1, the second is question 2, and so on.</p>
+  <figure>
+    <div class="lab">probe → depth 2 · wandering 0 · drowsy 1</div>
+    <div class="cells"><div class="cell">2</div><div class="cell gone" data-tip="A zero answer: no trigger in events.tsv">0</div><div class="cell">1</div></div>
+    <div class="lab">what events.tsv keeps, read by position</div>
+    <div class="cells"><div class="cell">q1=2</div><div class="cell">q2=1</div><div class="cell gone" data-tip="The last question ends up with no answer">q3=?</div></div>
+    <figcaption>A zero answer leaves no trigger, so every answer after it slides into the wrong question.</figcaption>
+  </figure>
+  <p>But a rating of zero never produced a trigger. Zeros simply vanish, 530 of them in the drowsiness question alone, and every answer after a zero shifts into the wrong slot. I recovered the true ratings from the study's behavioural logs instead, after aligning each log to its recording (99.5% of triggers agree).</p>
+  <blockquote>*This turns out to matter a lot. Two of Med-EEG's headline results come from this bug, not from the brain. More on that <a href="#bug">below</a>.</blockquote>
+
+  <h2 id="reaction">Listening to the Reaction</h2>
+  <p>Most EEG studies decode mind wandering from the seconds <em>before</em> a probe. Nobody had checked whether the brain's first second of <em>hearing</em> the question already knows the answer. If you were lost in thought, maybe the voice lands differently.</p>
+  <p>It doesn't seem to. Scored as an <abbr tabindex="0" data-tip="Area under the ROC curve: 0.5 is a coin flip, 1.0 is perfect. Scored within each person">AUC</abbr> within each person (0.50 is a coin flip), on people the model never trained on:</p>
+  <table>
+    <tr><th>What the model sees</th><th>ds001787</th><th>second lab</th></tr>
+    <tr><td>the 10 s before the voice</td><td class="n">0.60 (p = 0.021)</td><td class="n">0.54 (p = 0.26)</td></tr>
+    <tr><td>the reaction to the voice</td><td class="n">0.49 (p = 0.65)</td><td class="n">0.49 (p = 0.61)</td></tr>
+    <tr><td>both</td><td class="n">0.53 (p = 0.31)</td><td class="n">0.52 (p = 0.41)</td></tr>
+  </table>
+  <p>The reaction gives nothing away, in two labs, with simple window averages, <abbr tabindex="0" data-tip="Classifies the covariance between channels on its natural curved space">Riemannian geometry</abbr> and <abbr tabindex="0" data-tip="A small convolutional network built for EEG">EEGNet</abbr>. It's the most consistent result in the project. With 22 people, a small effect (AUC up to about 0.57) can't be ruled out.</p>
+
+  <h2 id="before">The 10 Seconds Before</h2>
+  <p>The 10 seconds before the voice do carry a weak clue: 0.60 here. It shrinks to borderline once time on task is controlled, and the second lab doesn't confirm it. Still, it's the best signal there is, so I turned it into a meter you can watch.</p>
+
+  <h3 id="replay">The Replay</h3>
+  <p>Pick any of the 37 sessions and press play. The meter reads the last 10 seconds every 2 seconds, and each probe shows what the person actually said.</p>
+  <figure>
+    <div class="player">
       <div class="top">
-        <div class="orb" id="orb" aria-hidden="true"></div>
-        <div class="readout" aria-live="polite">
+        <div class="orb" id="orb" data-tip="Red: wandering-like · purple: settled-like · grey: no clean reading"></div>
+        <div aria-live="polite">
           <p class="state" id="state">Press play</p>
           <div class="num" id="num">meter: –</div>
-          <div class="clock" id="clock">0:00 / 0:00</div>
+          <div class="num" id="clock">0:00 / 0:00</div>
         </div>
       </div>
       <div class="controls">
-        <button id="play" type="button">▶ Play</button>
-        <div class="seg" role="group" aria-label="Playback speed">
-          <button type="button" data-speed="30" aria-pressed="false">30×</button>
-          <button type="button" data-speed="60" aria-pressed="true">60×</button>
-          <button type="button" data-speed="180" aria-pressed="false">180×</button>
-        </div>
-        <div class="pick">
-          <label for="session" style="font-size:13px;color:var(--muted)">Session</label>
-          <select id="session"></select>
-          <button id="prev" type="button" aria-label="Previous session">←</button>
-          <button id="next" type="button" aria-label="Next session">→</button>
-        </div>
+        <button id="play" type="button" data-tip="Play or pause (space bar)"></button>
+        <span class="seg" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="30" aria-pressed="false" data-tip="30× real time: a 45 min session in 90 s">30×</button>
+          <button type="button" data-speed="60" aria-pressed="true" data-tip="60× real time: a 45 min session in 45 s">60×</button>
+          <button type="button" data-speed="180" aria-pressed="false" data-tip="180× real time: a 45 min session in 15 s">180×</button>
+        </span>
+        <span class="pick">
+          <span class="picker"><button id="pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel" data-tip="Pick any of the 37 sessions (none hand-picked)"><span id="pickLabel">loading…</span><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="pc pc-down" d="m6 9.5 6 6 6-6"/></svg></span></button><div class="panel" id="panel" role="dialog" aria-label="Choose a session" hidden></div></span>
+          <button id="prev" type="button" aria-label="Previous session" data-tip="Previous session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-left"><path d="M19.5 12h-15"/><path d="m10.5 6-6 6 6 6"/></g></svg></span></button>
+          <button id="next" type="button" aria-label="Next session" data-tip="Next session"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="pc pc-right"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></g></svg></span></button>
+        </span>
       </div>
       <div class="trace">
         <canvas id="chart" role="img" aria-label="Meter trace for the session with probe answers; click to jump"></canvas>
         <div class="tip" id="tip" hidden></div>
       </div>
       <div class="legend">
-        <span><span class="dot" style="background:var(--wander)"></span>said: mind wandering</span>
+        <span><span class="dot" style="background:var(--wander)"></span>said: wandering</span>
         <span><span class="dot" style="background:var(--settle)"></span>said: meditating</span>
         <span><span class="dot" style="background:var(--neither)"></span>in between</span>
-        <span>trace: 30 s average · gaps: Q&amp;A or artifacts · click to jump · space to play</span>
+        <span>30 s average · gaps are Q&amp;A or artifacts</span>
+      </div>
+      <div class="feed" aria-label="Probe feed">
+        <div class="tally" id="tally" data-tip="Sign of the meter just before each voice vs what the person said">–<small>clear answers the meter agreed with</small></div>
+        <div class="cards" id="cards"><div class="empty">Probes appear here as the replay reaches them.</div></div>
       </div>
     </div>
+    <figcaption>Click the trace to jump, space to play. Across every replay the meter's sign matches the answer 53% of the time; ranked within a person, 57%.</figcaption>
+  </figure>
 
-    <aside class="feed" aria-label="Probe feed">
-      <header>
-        <h2>Probes so far</h2>
-        <div class="tally" id="tally">–<small>clear answers the meter agreed with</small></div>
-      </header>
-      <div class="cards" id="cards"><div class="empty">Probes appear here as the replay reaches them.</div></div>
-    </aside>
+  <h3 id="meter">How the Meter Works</h3>
+  <ol>
+    <li><b>Clean:</b> a 0.1–40 Hz filter, bad channels found and rebuilt, eye and muscle components removed with <abbr tabindex="0" data-tip="Independent component analysis: unmixes the signal so blinks and muscle can be dropped">ICA</abbr>.</li>
+    <li><b>Read 10 seconds:</b> theta, alpha and beta power on all 64 channels, scaled against the rest of that session.</li>
+    <li><b>Score without you:</b> a <abbr tabindex="0" data-tip="Linear discriminant analysis with automatic shrinkage: a simple linear classifier that stays stable with many features">shrinkage LDA</abbr> trained on everyone except the person being replayed.</li>
+    <li><b>Sweep:</b> a new reading every 2 s. Q&amp;A moments and jaw clenches are left blank instead of guessed.</li>
+  </ol>
+
+  <h2 id="gamma">Gamma, the Other Way Round</h2>
+  <p>Med-EEG's abstract made a tidy claim: <abbr tabindex="0" data-tip="Fast brain rhythm, 30–45 Hz; also where muscle noise lives">more gamma</abbr> (30–45 Hz) relative to <abbr tabindex="0" data-tip="Slow brain rhythm, 4–8 Hz, often linked to drowsiness and mind wandering">theta</abbr> (4–8 Hz) means deeper, more focused meditation, and theta rises when attention fails. NERV re-tested it with the correct labels and a pipeline that keeps gamma, using Med-EEG's own definitions, with four tests decided in advance.</p>
+  <table>
+    <tr><th>Claim</th><th>Result</th><th><abbr tabindex="0" data-tip="p-value corrected for running four tests at once (Holm method)">Holm p</abbr></th></tr>
+    <tr><td>gamma/theta tracks concentration</td><td class="n"><abbr tabindex="0" data-tip="Change in the 0–3 rating per standard deviation of the ratio, within a session">β</abbr> = −0.077</td><td class="n">0.008</td></tr>
+    <tr><td>theta rises with wandering</td><td class="n">β = −0.049</td><td class="n">0.106</td></tr>
+    <tr><td>the ratio differs in experts</td><td class="n">p = 0.32</td><td class="n">0.64</td></tr>
+    <tr><td>gamma improves the classifier</td><td class="n">0.599 vs 0.597</td><td class="n">0.64</td></tr>
+  </table>
+  <p>The first one is real, and it points the <em>wrong way</em>. Within a person, a higher gamma/theta ratio in the 10 seconds before a probe goes with <em>lower</em> self-rated concentration. Split into its parts, the effect is carried by gamma (β = −0.088, p = 0.0004, exploratory). Theta doesn't rise with wandering either; if anything it falls.</p>
+  <p>The two-number biomarker on its own scores 0.554, below the full 64-channel model's 0.597. And fitting a model to someone's own first half of probes didn't beat the general model (0.608 vs 0.613).</p>
+
+  <div class="aside">
+    <div class="q" aria-hidden="true" data-tip="A question you might be asking"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/></svg></span></div>
+    <b id="muscle">Isn't gamma just jaw muscle?</b>
+    <p>It's the first thing to suspect: tensing the jaw or forehead floods the EEG with high-frequency noise. So the effect had to survive three checks. Adding a muscle meter from the temple electrodes leaves it at −0.077 (p = 0.003). Controlling for how many muscle components ICA removed leaves it at −0.077 (p = 0.002). Moving to high gamma (65–95 Hz) gives −0.079 (p = 0.005). Muscle can't be ruled out completely, but it doesn't explain this.</p>
   </div>
 
-  <section class="block">
-    <h2 class="sec">What the study found</h2>
-    <p class="sub">AUC within each person, tested on people the model never saw. 0.50 means it can't tell the two states apart. Across all replays the meter's sign matches the answer 53% of the time; ranked within a person, 57%.</p>
-    <div class="findings">
-      <article class="finding"><div class="big null">0.49</div><h3>The reaction gives nothing away</h3><p>The brain's first second of hearing the question doesn't predict the answer. Same in a second lab (0.49), and with Riemannian and EEGNet models.</p></article>
-      <article class="finding"><div class="big">0.60</div><h3>The 10 s before is a weak clue</h3><p>Significant here (p = 0.021), partly time on task, and not replicated on ds008836 (0.54). It's the meter in the player above.</p></article>
-      <article class="finding"><div class="big">0.92</div><h3>"Expert" decoders read sex</h3><p>Experts are mostly men, novices mostly women. EEG tells sex apart; expertise (0.69) isn't significant beyond it.</p></article>
-      <article class="finding"><div class="big">530</div><h3>Zero ratings hiding in plain sight</h3><p>events.tsv silently drops every 0 answer (530 in Q3 alone). True labels were recovered from the behavioural logs.</p></article>
-    </div>
-  </section>
+  <h3 id="bug">What the Bug Hid</h3>
+  <p>Same EEG, same probes, same model. The only change is swapping the true labels for the positional ones Med-EEG read from <code>events.tsv</code>:</p>
+  <table>
+    <tr><th></th><th>true labels</th><th>positional labels</th></tr>
+    <tr><td>gamma/theta → concentration</td><td class="n">−0.077, p = 0.002</td><td class="n">−0.019, p = 0.42</td></tr>
+    <tr><td>time on task → concentration</td><td class="n">−0.020, p = 0.43</td><td class="n">+0.070, p = 0.003</td></tr>
+  </table>
+  <p>The bug erased the real effect and invented a fake one: "concentration rises over a session" exists only in the shifted labels.</p>
 
-  <section class="block">
-    <h2 class="sec">How the meter works</h2>
-    <p class="sub">Nothing tuned on results: the analysis was frozen in git before the model saw any real labels.</p>
-    <div class="steps">
-      <div class="step"><h3>Clean</h3><p>0.1–40 Hz filter, bad channels found and rebuilt, eye and muscle components removed with ICA.</p></div>
-      <div class="step"><h3>Read 10 seconds</h3><p>Theta, alpha and beta power on all 64 channels, scaled against the rest of that session.</p></div>
-      <div class="step"><h3>Score without you</h3><p>A shrinkage LDA trained on everyone except the person being replayed.</p></div>
-      <div class="step"><h3>Sweep</h3><p>A new reading every 2 s. Q&amp;A moments and jaw clenches are left blank instead of guessed.</p></div>
-    </div>
-  </section>
+  <h3 id="second">A Second Lab</h3>
+  <p>Before running it, I committed a prediction: in <a href="https://openneuro.org/datasets/ds008836">ds008836</a>, Vipassana meditators rating their depth from 1 to 5 (537 prompts from 36 people), the slope should be negative too. It came out at −0.049 (<abbr tabindex="0" data-tip="95% confidence interval: the range the true slope plausibly sits in">95% CI</abbr> −0.131 to 0.033, p = 0.24), still negative with real <abbr tabindex="0" data-tip="Electromyography: electrodes that record muscle activity directly">EMG</abbr> electrodes as a control.</p>
+  <p>The sign holds, but it isn't significant, and the gamma part doesn't carry over (+0.011). The two datasets don't contradict each other; this one just can't confirm the effect. So it's a lead, not a biomarker.</p>
 
-  <section class="block">
-    <h2 class="sec">Run it on your own recording</h2>
-    <p class="sub">Any 64-channel BioSemi file. You get a CSV of readings and a plot.</p>
-    <div class="cmd">
-      <code class="block" id="cmd">uv run python -m probe_eeg.meter --bdf my_session.bdf</code>
-      <button id="copy" type="button">Copy</button>
-    </div>
-  </section>
-</div>
+  <h2 id="experts">What "Expert" Decoders Read</h2>
+  <p>A classic result in this field is telling expert meditators from novices by their EEG. In ds001787 that works suspiciously well, until you notice that 9 of 11 experts are men and 9 of 11 novices are women.</p>
+  <p>EEG tells sex apart at AUC 0.92. Expertise only reaches 0.69, which isn't significant once sex is accounted for, and three of the four people whose sex and group disagree get classified by their sex. Gamma features don't change that: on their own they read sex (0.78) and not expertise (0.50).</p>
 
-<footer><div class="wrap"><div>
-  Code, report and data notes: <a href="https://github.com/aeivrix/NERV">github.com/aeivrix/NERV</a> ·
-  EEG: <a href="https://openneuro.org/datasets/ds001787">OpenNeuro ds001787</a> (Brandmeyer &amp; Delorme, CC0) ·
-  replication: <a href="https://openneuro.org/datasets/ds008836">ds008836</a>
-</div></div></footer>
+  <h2 id="try">Try It Yourself</h2>
+  <p>Everything here is open: the data, the notebooks and the code.</p>
+
+  <h3 id="dataset">The Dataset</h3>
+  <p>The 485 clean pre-probe windows are on <a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell">Kaggle</a> as a ready-to-train dataset, labels fixed:</p>
+<pre class="wide"><button class="cp" type="button" aria-label="Copy code" data-tip="Copy"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code><span class="k">import</span> numpy <span class="k">as</span> np
+
+d = np.<span class="k">load</span>(<span class="s">"eegnet_pre.npz"</span>)
+X, y, groups = d[<span class="s">"pre"</span>], d[<span class="s">"y"</span>], d[<span class="s">"groups"</span>]
+<span class="c"># split by person, or the model learns who, not what</span></code></pre>
+
+  <h3 id="notebooks">The Notebooks</h3>
+  <p>The starter loads the data, plots the spectrum before each kind of answer, and trains a baseline that scores 0.56 from those files alone. Can you beat it?</p>
+  <figure class="embed"><iframe src="https://www.kaggle.com/embed/algorithmicbit/nerv-starter-look-load-baseline" title="NERV starter notebook on Kaggle" loading="lazy" height="560"></iframe></figure>
+  <p>The EEGNet notebook trains a deep model on the raw windows, with and without gamma, on a Kaggle T4 (an hour and a half). It lands at chance both ways: 0.49 without gamma and 0.47 with it. Simple band power (0.60) beats it: with 485 probes, the deep model doesn't find what the band power does.</p>
+  <figure class="embed"><iframe src="https://www.kaggle.com/embed/algorithmicbit/nerv-eegnet-with-gamma" title="NERV EEGNet notebook on Kaggle" loading="lazy" height="460"></iframe></figure>
+
+  <h3 id="yours">Your Own Recording</h3>
+  <p>Run the meter on any 64-channel <abbr tabindex="0" data-tip="The EEG amplifier used in ds001787; files end in .bdf">BioSemi</abbr> file. You get a CSV of readings and a plot.</p>
+<pre class="wide"><button class="cp" type="button" aria-label="Copy command" data-tip="Copy"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path class="pc pc-back" d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></span></button><code>uv run python -m probe_eeg.<span class="k">meter</span> --bdf my_session.bdf</code></pre>
+
+  <h3 id="everything">Everything Else</h3>
+  <ul class="links">
+    <li><a href="https://www.kaggle.com/datasets/algorithmicbit/nerv-mind-before-the-bell" data-tip="485 windows · CC0 · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse class="pc pc-up" cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span><span class="t">Kaggle dataset</span></a><span>485 windows · CC0</span></li>
+    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-starter-look-load-baseline" data-tip="load, look, baseline · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">Starter notebook</span></a><span>load, look, baseline</span></li>
+    <li><a href="https://www.kaggle.com/code/algorithmicbit/nerv-eegnet-with-gamma" data-tip="with and without gamma · opens www.kaggle.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"/><path d="M13 8l2 0"/><path d="M13 12l2 0"/></svg></span><span class="t">EEGNet notebook</span></a><span>with and without gamma</span></li>
+    <li><a href="https://github.com/aeivrix/NERV" data-tip="GitHub · MIT · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></span><span class="t">Code</span></a><span>GitHub · MIT</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPORT.md" data-tip="the probe-reaction study · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Report</span></a><span>the probe-reaction study</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_RESULTS.md" data-tip="every table above · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Gamma results</span></a><span>every table above</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/PREREG.md" data-tip="frozen before the labels · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Preregistration</span></a><span>frozen before the labels</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/GAMMA_PLAN.md" data-tip="frozen before the gamma tests · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3l6 0"/><path d="M10 9l4 0"/><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"/></svg></span><span class="t">Gamma plan</span></a><span>frozen before the gamma tests</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/DATA_NOTE.md" data-tip="the events.tsv bug · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Data note</span></a><span>the events.tsv bug</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/REPLICATION.md" data-tip="ds008836 · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Replication</span></a><span>ds008836</span></li>
+    <li><a href="https://github.com/aeivrix/NERV/blob/master/docs/EXPERTISE.md" data-tip="expert vs novice, beyond sex · opens github.com"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/><path class="pc pc-draw" pathLength="1" d="M9 9h2M9 12.5h6M9 16h6"/></svg></span><span class="t">Expertise</span></a><span>expert vs novice, beyond sex</span></li>
+    <li><a href="https://openneuro.org/datasets/ds001787" data-tip="Brandmeyer & Delorme · CC0 · opens openneuro.org"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds001787</span></a><span>Brandmeyer &amp; Delorme · CC0</span></li>
+    <li><a href="https://openneuro.org/datasets/ds008836" data-tip="Cannard, Reggente et al. · opens openneuro.org"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg></span><span class="t">ds008836</span></a><span>Cannard, Reggente et al.</span></li>
+  </ul>
+
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li>The brain's reaction to a voice probe doesn't reveal the answer, in two labs.</li>
+    <li>The 10 seconds before the probe carry a weak, fragile clue (0.60).</li>
+    <li>Gamma does track concentration, but the other way round, and only in one dataset so far.</li>
+    <li>A label bug in <code>events.tsv</code> hid that effect and faked another.</li>
+    <li>"Expert" EEG decoders in this dataset mostly read sex.</li>
+  </ul>
+
+  <footer>Icons: <a href="https://aeivrix.github.io/popconui">popconui</a>. EEG from OpenNeuro <a href="https://openneuro.org/datasets/ds001787">ds001787</a> and <a href="https://openneuro.org/datasets/ds008836">ds008836</a>, CC0; please cite the original authors. Code MIT.</footer>
+</main>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const ICON = {"play": "<span class=\"popcon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\" aria-hidden=\"true\" focusable=\"false\"><g class=\"pc pc-right\"><path d=\"M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z\"/></g></svg></span>", "pause": "<span class=\"popcon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M9 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z\"/><path d=\"M17 4h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2z\"/></svg></span>", "check": "<span class=\"popcon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path class=\"pc pc-draw\" pathLength=\"1\" d=\"m8.2 12.3 2.6 2.6 5-5.5\"/></svg></span>", "x": "<span class=\"popcon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path class=\"pc pc-spin\" d=\"M6 6l12 12M18 6 6 18\"/></svg></span>"};
+$("play").innerHTML = ICON.play + "Play";
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let data, sess, smooth, idx = 0, now = 0, speed = 60, playing = false, last = 0, shown = 0, geo = null;
 
 const end = () => sess.t[sess.t.length - 1];
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const kind = (p) => (p.state === "mw" ? "wander" : p.state === "med" ? "settle" : "neither");
-const words = { wander: "mind wandering", settle: "meditating", neither: "in between" };
+const words = { wander: "wandering", settle: "meditating", neither: "in between" };
 const signed = (v) => (v > 0 ? "+" : "") + v.toFixed(2);
 
 function smoothen(v, k = 15) {  // 30 s centred mean, skipping gaps
@@ -217,28 +398,50 @@ function smoothen(v, k = 15) {  // 30 s centred mean, skipping gaps
     return v[i] === null || n < 5 ? null : s / n;
   });
 }
-function valueAt(t) {
-  if (t < sess.t[0]) return null;
-  return smooth[Math.min(smooth.length - 1, Math.round((t - sess.t[0]) / 2))];
-}
+const valueAt = (t) => (t < sess.t[0] ? null : smooth[Math.min(smooth.length - 1, Math.round((t - sess.t[0]) / 2))]);
 
+function spark(score) {  // the session's meter, squeezed into 40x14
+  const v = smoothen(score), n = 24, pts = [];
+  for (let k = 0; k < n; k++) {
+    const seg = v.slice(Math.floor((k * v.length) / n), Math.floor(((k + 1) * v.length) / n)).filter((x) => x !== null);
+    if (seg.length) pts.push(`${((k / (n - 1)) * 40).toFixed(1)},${(7 - (Math.max(-2.5, Math.min(2.5, seg.reduce((a, b) => a + b) / seg.length)) / 2.5) * 7).toFixed(1)}`);
+  }
+  return `<svg viewBox="0 0 40 14" aria-hidden="true"><path d="M0 7h40" stroke="currentColor" stroke-opacity=".2"/><polyline points="${pts.join(" ")}" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+}
+function buildPicker() {
+  for (const grp of ["expert", "novice"]) {
+    const col = document.createElement("div"), people = {};
+    data.sessions.forEach((s, i) => { if (s.group === grp) (people[s.subject] ??= []).push(i); });
+    col.innerHTML = `<h4>${grp === "expert" ? "Experts" : "Novices"}<small>${Object.keys(people).length} people</small></h4>` +
+      Object.entries(people).map(([sub, ids]) => `<div class="prow"><span>${sub}</span>${ids.map((i) =>
+        `<button type="button" class="chip" data-i="${i}" aria-label="${sub} ${data.sessions[i].session}">${data.sessions[i].session.replace("ses-", "s")}${spark(data.sessions[i].score)}</button>`).join("")}</div>`).join("");
+    $("panel").append(col);
+  }
+  $("panel").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { load(+c.dataset.i); togglePanel(false); $("pick").focus(); }));
+}
+function pickSync() {
+  $("pickLabel").textContent = `${sess.subject} · ${sess.session}`;
+  $("panel").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-current", String(+c.dataset.i === idx)));
+}
+function togglePanel(open = $("panel").hidden) {
+  $("panel").hidden = !open; $("pick").setAttribute("aria-expanded", String(open)); tt.classList.remove("show");
+  if (open) $("panel").querySelector('.chip[aria-current="true"]')?.focus();
+}
 function clearFeed() { shown = 0; $("cards").innerHTML = '<div class="empty">Probes appear here as the replay reaches them.</div>'; }
 
 function load(i) {
   idx = (i + data.sessions.length) % data.sessions.length;
   sess = data.sessions[idx]; smooth = smoothen(sess.score);
-  $("session").value = idx; now = 0; clearFeed(); tally(); draw(); readout(); setPlaying(false);
+  pickSync(); now = 0; clearFeed(); tally(); draw(); readout(); setPlaying(false);
 }
 
 function readout() {
-  const v = valueAt(now), orb = $("orb"), k = v === null ? "neither" : v > 0 ? "wander" : "settle";
+  const v = valueAt(now), k = v === null ? "neither" : v > 0 ? "wander" : "settle";
   $("state").textContent = v === null ? (now === 0 ? "Press play" : "No clean reading") : v > 0 ? "Wandering-like" : "Settled-like";
-  $("state").style.color = v === null ? "var(--muted)" : `var(--${k})`;
   $("num").textContent = `meter: ${v === null ? "–" : signed(v)}`;
   $("clock").textContent = `${mmss(now)} / ${mmss(end())} · ${sess.subject} · ${sess.group}`;
-  orb.style.setProperty("--c", `var(--${k})`);
-  orb.style.setProperty("--glow", v === null ? "transparent" : `var(--${k}-glow)`);
-  orb.style.transform = `scale(${v === null ? 0.8 : 0.82 + Math.min(Math.abs(v), 2.5) * 0.07})`;
+  $("orb").style.setProperty("--c", `var(--${k})`);
+  $("orb").style.transform = `scale(${v === null ? 0.85 : 0.85 + Math.min(Math.abs(v), 2.5) * 0.06})`;
 }
 
 function tally() {
@@ -252,11 +455,9 @@ function card(p, i) {
   const k = kind(p), r = p.reading, clear = p.state && r !== null, ok = clear && (r > 0) === (p.state === "mw");
   const el = document.createElement("div");
   el.className = "card";
-  el.innerHTML = `<div class="row"><span style="font:500 12px var(--mono);color:var(--muted)">probe ${i + 1} · ${mmss(p.onset_s)}</span>
-    <span class="tag" style="color:var(--${k})">${words[k]}</span></div>
-    <div class="row"><span>depth ${p.q1 ?? "–"} · wandering ${p.q2 ?? "–"} · drowsy ${p.q3 ?? "–"}</span>
-    <span class="verdict" style="color:${!clear ? "var(--muted)" : ok ? "var(--ok)" : "var(--miss)"}">${r === null ? "no reading" : !clear ? "not scored" : ok ? "✓ agreed" : "✗ missed"}</span></div>
-    <div style="font:12px var(--mono);color:var(--muted)">meter just before: ${r === null ? "–" : signed(r)}</div>`;
+  el.innerHTML = `<span class="when">#${i + 1} · ${mmss(p.onset_s)}</span>
+    <span><b style="color:var(--${k});font-weight:600">${words[k]}</b> · depth ${p.q1 ?? "–"} · wandering ${p.q2 ?? "–"} · drowsy ${p.q3 ?? "–"}</span>
+    <span class="when" style="color:${clear && !ok ? "var(--wander)" : "var(--muted)"}">${r === null ? "no reading" : !clear ? signed(r) : (ok ? ICON.check : ICON.x) + " " + signed(r)}</span>`;
   const box = $("cards"); if (box.firstElementChild?.classList.contains("empty")) box.innerHTML = "";
   box.prepend(el);
 }
@@ -273,13 +474,13 @@ function draw() {
   const L = 30, R = 8, T = 22, B = 24, iw = W - L - R, ih = H - T - B, tmax = end(), ym = 2.5;
   const X = (t) => L + (t / tmax) * iw, Y = (v) => T + ih / 2 - (Math.max(-ym, Math.min(ym, v)) / ym) * (ih / 2);
   geo = { X, L, iw, tmax };
-  g.font = `11px ${css("--mono")}`; g.fillStyle = css("--muted"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+  g.font = `11px ${css("--mono")}`; g.fillStyle = css("--muted"); g.strokeStyle = css("--well"); g.lineWidth = 1;
   const step = tmax > 2400 ? 600 : 300; g.textAlign = "center";
   for (let t = 0; t <= tmax; t += step) { g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), T + ih); g.stroke(); g.fillText(`${t / 60}m`, X(t), H - 6); }
-  g.strokeStyle = css("--rule"); g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(L + iw, Y(0)); g.stroke();
+  g.strokeStyle = css("--line"); g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(L + iw, Y(0)); g.stroke();
   g.textAlign = "right"; g.fillStyle = css("--wander"); g.fillText("▲", L - 8, Y(1.6) + 4); g.fillStyle = css("--settle"); g.fillText("▼", L - 8, Y(-1.6) + 4);
   for (const [sign, col] of [[1, "--wander"], [-1, "--settle"]]) {
-    g.fillStyle = css(col); g.globalAlpha = 0.35;
+    g.fillStyle = css(col); g.globalAlpha = 0.25;
     for (let i = 1; i < smooth.length; i++) {
       const a0 = smooth[i - 1], a1 = smooth[i]; if (a0 === null || a1 === null) continue;
       const a = sign * a0 > 0 ? a0 : 0, b = sign * a1 > 0 ? a1 : 0;
@@ -295,8 +496,8 @@ function draw() {
     g.strokeStyle = col; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ih); g.stroke(); g.setLineDash([]);
     g.fillStyle = col; g.beginPath(); g.arc(x, T - 9, 4.5, 0, 7); g.fill();
   });
-  if (now > 0) {  // what's been played stays bright; the rest of the session waits in the dark
-    g.fillStyle = css("--panel"); g.globalAlpha = 0.6; g.fillRect(X(now), T - 16, L + iw - X(now), ih + 16); g.globalAlpha = 1;
+  if (now > 0) {  // what's been played stays bright; the rest waits behind a veil
+    g.fillStyle = "#fff"; g.globalAlpha = 0.65; g.fillRect(X(now), T - 16, L + iw - X(now), ih + 16); g.globalAlpha = 1;
     g.strokeStyle = css("--ink"); g.lineWidth = 2; g.beginPath(); g.moveTo(X(now), T - 16); g.lineTo(X(now), T + ih); g.stroke();
   }
 }
@@ -312,28 +513,31 @@ function frame(ts) {
 function setPlaying(on) {
   if (on && now >= end()) { now = 0; clearFeed(); }
   playing = on; last = 0;
-  $("play").textContent = on ? "❚❚ Pause" : now > 0 && now < end() ? "▶ Resume" : "▶ Play";
+  $("play").innerHTML = on ? ICON.pause + "Pause" : now > 0 && now < end() ? ICON.play + "Resume" : ICON.play + "Play";
   if (on) requestAnimationFrame(frame);
 }
 function seek(t) {
   now = Math.max(0, Math.min(t, end()));
   if (shown && sess.probes[shown - 1].onset_s > now) clearFeed();
   catchUp(); readout(); draw();
-  if (!playing) $("play").textContent = now > 0 && now < end() ? "▶ Resume" : "▶ Play";
+  if (!playing) $("play").innerHTML = now > 0 && now < end() ? ICON.play + "Resume" : ICON.play + "Play";
 }
 
 fetch("replay.json").then((r) => r.json()).then((d) => {
   data = d;
-  for (const grp of ["expert", "novice"]) {
-    const og = document.createElement("optgroup"); og.label = grp === "expert" ? "Experts" : "Novices";
-    d.sessions.forEach((s, i) => { if (s.group === grp) og.append(new Option(`${s.subject} · ${s.session}`, i)); });
-    $("session").append(og);
-  }
+  buildPicker();
   load(0);  // the first session, not a hand-picked one
 }).catch(() => { $("state").textContent = "Replay data missing"; $("num").textContent = "run: make demo"; });
 
 $("play").onclick = () => sess && setPlaying(!playing);
-$("session").onchange = (e) => load(+e.target.value);
+$("pick").onclick = () => togglePanel();
+addEventListener("pointerdown", (e) => { if (!e.target.closest(".picker")) togglePanel(false); });
+$("panel").addEventListener("keydown", (e) => {  // arrows walk the chips, esc closes
+  const chips = [...$("panel").querySelectorAll(".chip")], i = chips.indexOf(document.activeElement);
+  if (e.key === "Escape") { togglePanel(false); $("pick").focus(); return; }
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (step && i >= 0) { e.preventDefault(); chips[Math.max(0, Math.min(chips.length - 1, i + step))].focus(); }
+});
 $("prev").onclick = () => load(idx - 1);
 $("next").onclick = () => load(idx + 1);
 document.querySelectorAll("[data-speed]").forEach((b) => (b.onclick = () => {
@@ -352,11 +556,39 @@ $("chart").addEventListener("mousemove", (e) => {
 });
 $("chart").addEventListener("mouseleave", () => ($("tip").hidden = true));
 addEventListener("resize", () => sess && draw());
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => sess && draw());
 addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body && sess) { e.preventDefault(); setPlaying(!playing); } });
-$("copy").onclick = () => navigator.clipboard.writeText($("cmd").textContent)
-  .then(() => { $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy"), 1500); })
-  .catch(() => getSelection().selectAllChildren($("cmd")));
+
+// toc: mark where you are, open that chapter, fill the rail
+const links = [...document.querySelectorAll("#toc a")], heads = links.map((a) => document.querySelector(a.hash));
+function spy() {
+  const i = heads.findLastIndex((h) => h.getBoundingClientRect().top < 140);
+  links.forEach((a, j) => a.classList.toggle("on", j === i));
+  document.querySelectorAll("#toc .ch").forEach((c) => c.classList.toggle("open", i >= 0 && c.contains(links[i])));
+  const doc = document.documentElement;
+  $("bar").style.height = `${Math.min(1, scrollY / (doc.scrollHeight - innerHeight)) * 100}%`;
+}
+addEventListener("scroll", spy, { passive: true });
+spy();
+
+// tooltips: anything with data-tip, on hover or keyboard focus
+const tt = Object.assign(document.createElement("div"), { id: "tt", role: "tooltip" });
+document.body.append(tt);
+function tipOn(e) {
+  const el = e.target.closest?.("[data-tip]"); if (!el || el.getAttribute("aria-expanded") === "true") return;  // no tip over an open picker
+  tt.textContent = el.dataset.tip; tt.classList.add("show");
+  const r = el.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
+  if (el.closest("#toc")) { tt.style.left = `${$("toc").getBoundingClientRect().right + 12}px`; tt.style.top = `${r.top + r.height / 2 - h / 2}px`; return; }  // beside the tree, not over it
+  tt.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  tt.style.top = `${r.top - h - 8 < 64 ? r.bottom + 8 : r.top - h - 8}px`;
+}
+const tipOff = (e) => { if (!e.relatedTarget?.closest?.("[data-tip]") || e.type === "focusout") tt.classList.remove("show"); };
+addEventListener("pointerover", tipOn); addEventListener("focusin", tipOn);
+addEventListener("pointerout", tipOff); addEventListener("focusout", tipOff);
+addEventListener("scroll", () => tt.classList.remove("show"), { passive: true });
+document.querySelectorAll(".cp").forEach((b) => (b.onclick = () => {
+  const t = b.nextElementSibling.textContent, html = b.innerHTML;
+  navigator.clipboard.writeText(t).then(() => { b.innerHTML = ICON.check; setTimeout(() => (b.innerHTML = html), 1200); });
+}));
 </script>
 </body>
 </html>
