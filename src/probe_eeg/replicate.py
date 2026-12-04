@@ -21,6 +21,7 @@ from probe_eeg.spectral import features as gamma_features
 mne.set_log_level("error")
 BLOCKS = ("silent_probe", "sapo_probe")  # prompted blocks only; "emerge" reports are self-timed
 N1_AFTER_SOUND_S = 0.1  # the textbook n1 latency, used to turn the measured n1 into a delay
+SHALLOW = {1: 1, 2: 1, 4: 0, 5: 0}  # depth -> 1 = shallow, the "wandering" end
 GAMMA_60 = {"band": (1.0, None), "notch": (60.0, 120.0)}  # santa monica mains
 
 
@@ -127,6 +128,46 @@ def gamma_replication(qc: pd.DataFrame, out: Path) -> pd.DataFrame:
     )
 
 
+def kaggle(bids: Path, plain: Path, gamma: Path, out: Path) -> None:
+    """rated 10 s pre windows from both cleans, like stage 9c's ds001787 cut -> out/."""
+    qcs = [pd.read_csv(d / "qc.csv").query("usable") for d in (plain, gamma)]
+    both = qcs[0].merge(qcs[1][["subject", "session", "block"]])  # usable in both cleans
+    xs, xg, metas = [], [], []
+    for r in both.itertuples():
+        stem = f"{r.subject}_{r.session}_{r.block}-epo.fif"
+        ep, eg = mne.read_epochs(plain / stem), mne.read_epochs(gamma / stem)
+        keep = (ep.metadata.pre_clean & eg.metadata.pre_clean).to_numpy()
+        for e, step, acc in ((ep, 2, xs), (eg, 1, xg)):  # 0.1-40 hz at 128 hz; gamma at 256
+            x = e.get_data(copy=False)[keep][..., ::step]
+            x = x[..., (e.times[::step] >= PRE[0]) & (e.times[::step] < PRE[1])]
+            # z per channel over the recording's clean prompts, rated or not: labels unseen
+            acc.append((x - x.mean((0, 2), keepdims=True)) / x.std((0, 2), keepdims=True))
+        metas.append(eg.metadata[keep].assign(session=r.session))
+    meta = pd.concat(metas, ignore_index=True)
+    rated = meta.depth.notna().to_numpy()
+    people = pd.read_csv(bids / "participants.tsv", sep="\t").set_index("participant_id")
+    labels = meta[rated].reset_index(drop=True)
+    labels = labels[["subject", "session", "block", "probe"]].assign(
+        depth=labels.depth.astype(int),
+        label=labels.depth.map(SHALLOW).astype("Int64"),  # 1 shallow, 0 deep, blank for 3
+        emg=labels["g.emg"],  # log10 65-95 hz on the real emg leads, same 10 s
+        age=labels.subject.map(people.age),
+        sex=labels.subject.map(people.sex),
+        years=labels.subject.map(people.meditation_years_experience),
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out / "ds008836_pre.npz",
+        pre=np.concatenate(xs)[rated].astype(np.float16),
+        pre_gamma=np.concatenate(xg)[rated].astype(np.float16),
+        depth=labels.depth.to_numpy(),
+        groups=labels.subject.to_numpy().astype(str),
+    )
+    labels.rename_axis("row").to_csv(out / "labels.csv")
+    pd.Series(ep.ch_names, name="channel").rename_axis("index").to_csv(out / "channels.csv")
+    print(f"{rated.sum()} rated prompts, {labels.subject.nunique()} people -> {out}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--bids", type=Path, default=Path("data/raw/ds008836"))
@@ -135,7 +176,11 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=3)  # 16 gb laptop; each job holds a 35 min block
     ap.add_argument("--perm", type=int, default=1000)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--kaggle", type=Path, help="write the kaggle cut here and stop")
     a = ap.parse_args()
+    if a.kaggle:
+        cleans = Path("data/interim/ds008836"), Path("data/interim/ds008836_gamma")
+        return kaggle(a.bids, *cleans, a.kaggle)
     a.out = a.out or Path("data/interim/ds008836" + ("_gamma" if a.gamma else ""))
 
     people = pd.read_csv(a.bids / "participants.tsv", sep="\t")
@@ -167,7 +212,7 @@ def main() -> None:
     eps = [mne.read_epochs(a.out / f"{u}-epo.fif") for u in sorted(usable)]
     feats = pd.concat([features(ep, delay) for ep in eps], ignore_index=True)
     feats["session"] = feats.session + "_" + feats.block  # one recording = one block
-    feats["y"] = feats.depth.map({1: 1, 2: 1, 4: 0, 5: 0})  # 1 = shallow, the "wandering" end
+    feats["y"] = feats.depth.map(SHALLOW)
     scores, per, summary = evaluate(dataset(feats), a.perm)
     tables = Path("results/tables")
     summary.assign(delay_s=delay).to_csv(tables / "ds008836_summary.csv", index=False)

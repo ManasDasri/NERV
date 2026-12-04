@@ -19,10 +19,10 @@ BASE = (-1.05, -0.05)  # last quiet second before the trigger
 MAX_ERP_UV = 100  # textbook +-100 uv; past that the "erp" is a sweaty electrode
 
 
-def band_power(x: np.ndarray, sf: float, nperseg: int) -> dict[str, np.ndarray]:
+def band_power(x: np.ndarray, sf: float, nperseg: int, bands: dict = BANDS) -> dict:
     """log10 welch power per band, shape (epochs, channels)."""
     f, p = welch(x, sf, nperseg=nperseg, axis=-1)
-    return {b: np.log10(p[..., (f >= lo) & (f < hi)].mean(-1)) for b, (lo, hi) in BANDS.items()}
+    return {b: np.log10(p[..., (f >= lo) & (f < hi)].mean(-1)) for b, (lo, hi) in bands.items()}
 
 
 def features(ep: mne.Epochs, delay: float = SOUND_DELAY_S) -> pd.DataFrame:

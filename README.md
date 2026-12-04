@@ -45,7 +45,10 @@ of any session through the mind-wandering meter.
 - **The reaction to the voice gives nothing away**, in two labs, with window means,
   Riemannian geometry and EEGNet (AUC 0.49 in both labs). [REPORT.md](docs/REPORT.md)
 - **The 10 s before the probe carry a weak clue** (AUC 0.60, p = 0.021). It doesn't
-  reach significance in the second lab (0.54, p = 0.26).
+  reach significance in the second lab on its own (0.54, p = 0.26). The same model
+  trained on ds001787 and scored on ds008836 does better: 0.58 (p = 0.031,
+  exploratory). It reads less theta and more beta when the mind wanders.
+  [AUDIT.md](docs/AUDIT.md)
 - **"Expert" decoders here mostly read sex** (sex AUC 0.92, expertise 0.69).
   [EXPERTISE.md](docs/EXPERTISE.md)
 - **`events.tsv` in ds001787 drops every zero rating** and shifts the answers after it.
@@ -85,8 +88,9 @@ make explore     # stage 5 (exploratory): controls, H3, Riemannian + EEGNet
 make replicate   # stage 6: same pipeline on ds008836
 make gamma       # stage 9a: gamma-kept clean and Med-EEG's biomarkers
 make biomarker   # stage 9b: Med-EEG's claims re-tested (docs/GAMMA_PLAN.md)
-make kaggle      # stage 9c: input for notebooks/eegnet_gamma.ipynb
+make kaggle      # stage 9c: the Kaggle cuts of both datasets
 make gamma-replicate  # stage 9d: gamma on ds008836, expertise with gamma
+make audit       # stage 10 (exploratory): model A across labs, what it reads
 make demo        # the meter over every session -> results/demo/replay.json
 make test
 ```
@@ -103,7 +107,7 @@ target), or pass `BIDS=/path/to/ds001787` to `make`.
 | [PREREG.md](docs/PREREG.md), [GAMMA_PLAN.md](docs/GAMMA_PLAN.md) | the frozen analyses |
 | [REPORT.md](docs/REPORT.md) | the write-up |
 | [RESULTS.md](docs/RESULTS.md), [GAMMA_RESULTS.md](docs/GAMMA_RESULTS.md) | full results |
-| [EXPLORE.md](docs/EXPLORE.md), [EXPERTISE.md](docs/EXPERTISE.md), [REPLICATION.md](docs/REPLICATION.md) | follow-ups |
+| [EXPLORE.md](docs/EXPLORE.md), [EXPERTISE.md](docs/EXPERTISE.md), [REPLICATION.md](docs/REPLICATION.md), [AUDIT.md](docs/AUDIT.md) | follow-ups |
 | [DATA.md](docs/DATA.md), [DATA_NOTE.md](docs/DATA_NOTE.md) | dataset issues |
 
 ## Layout
