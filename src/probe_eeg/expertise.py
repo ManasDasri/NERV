@@ -6,13 +6,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed, parallel_config
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import LeaveOneOut, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from probe_eeg.features import MAX_ERP_UV
+from probe_eeg.models import lda
 
 SETS = {"pre": ("pre.",), "probe": ("probe.",), "both": ("pre.", "probe.")}
 N_PERM, SEED = 1000, 42
@@ -32,8 +32,7 @@ def people(df: pd.DataFrame) -> pd.DataFrame:
 
 def lopo(X: np.ndarray, y: np.ndarray) -> np.ndarray:
     """leave-one-person-out scores; >0 leans towards class 1."""
-    lda = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=[0.5, 0.5])
-    model = make_pipeline(StandardScaler(), lda)
+    model = make_pipeline(StandardScaler(), lda())
     return cross_val_predict(model, X, y, cv=LeaveOneOut(), method="decision_function")
 
 

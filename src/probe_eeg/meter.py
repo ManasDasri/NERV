@@ -9,11 +9,10 @@ import matplotlib
 import mne
 import numpy as np
 import pandas as pd
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 from probe_eeg.features import band_power
 from probe_eeg.labels import state
-from probe_eeg.models import dataset, within_auc
+from probe_eeg.models import dataset, lda, within_auc
 from probe_eeg.preprocess import MAX_P2P_V, PRE, UNKNOWN_QA_S, clean, load
 
 matplotlib.use("Agg")
@@ -28,8 +27,7 @@ def train(features: Path, leave_out: str | None = None):
     df = dataset(pd.read_csv(features))
     df = df[df.subject != leave_out]
     cols = df.columns[df.columns.str.startswith("pre.")]
-    lda = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=[0.5, 0.5])
-    return lda.fit(df[cols].to_numpy(), df.y.to_numpy()), list(cols)
+    return lda().fit(df[cols].to_numpy(), df.y.to_numpy()), list(cols)
 
 
 def sweep(raw: mne.io.Raw, model, cols, busy: list[tuple[float, float]]) -> pd.DataFrame:

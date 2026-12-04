@@ -1,6 +1,7 @@
 """figures for the write-up: run with `python -m probe_eeg.figures`."""
 
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -8,7 +9,8 @@ import mne
 import numpy as np
 import pandas as pd
 
-from probe_eeg.preprocess import PROBE, SOUND_DELAY_S
+from probe_eeg.preprocess import PRE, PROBE, SOUND_DELAY_S
+from probe_eeg.spectral import GAMMA, HIGH, MINIMAL, TEMPORAL, THETA
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (after the backend, or macOS opens windows)
@@ -81,13 +83,54 @@ def auc_figure(table: Path, fig_path: Path) -> None:
     fig.savefig(fig_path, dpi=150, bbox_inches="tight")
 
 
+def spectrum_figure(epochs_dir: Path, fig_path: Path) -> pd.DataFrame:
+    """grand-average spectrum of clean 10 s windows, labels unseen: where gamma can live."""
+    per_subject, groups = {}, {"Fz + Pz": MINIMAL, "temporal (muscle)": TEMPORAL}
+    for f in sorted(epochs_dir.glob("*-epo.fif")):
+        qc = f.with_name(f.name.replace("-epo.fif", "-qc.json"))
+        if ".part" in f.name or not json.loads(qc.read_text())["usable"]:
+            continue
+        ep = mne.read_epochs(f)
+        ep = ep[ep.metadata.pre_clean.to_numpy()].crop(*PRE)
+        psd = ep.compute_psd("welch", n_fft=512, fmin=1, fmax=127)
+        rows = {g: np.log10(psd.get_data(picks=c).mean((0, 1))) for g, c in groups.items()}
+        per_subject.setdefault(ep.metadata.subject.iloc[0], []).append(pd.DataFrame(rows))
+    spec = pd.concat([pd.concat(v).groupby(level=0).mean() for v in per_subject.values()])
+    spec = spec.groupby(level=0).mean().set_index(pd.Index(psd.freqs, name="hz"))
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for (name, band), c in zip(
+        {"theta": THETA, "gamma": GAMMA, "high gamma": HIGH}.items(),
+        "C2 C1 C3".split(),
+        strict=True,
+    ):
+        ax.axvspan(*band, color=c, alpha=0.12, label=name)
+    for g in spec:
+        ax.plot(spec.index, spec[g], label=g)
+    for hz in (50, 100):
+        ax.axvline(hz, color="k", ls=":", lw=0.6)
+    ax.set(
+        xlabel="hz",
+        ylabel="log10 power (v²/hz)",
+        title=f"10 s pre-probe spectrum, {len(per_subject)} people (labels unseen)",
+    )
+    ax.legend(frameon=False, fontsize=8)
+    fig_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(fig_path, dpi=150, bbox_inches="tight")
+    return spec
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--epochs", type=Path, default=Path("data/interim/epochs"))
     ap.add_argument("--out", type=Path, default=Path("results/figures/erp_qc.png"))
+    ap.add_argument("--gamma-epochs", type=Path, default=Path("data/interim/gamma_epochs"))
     ap.add_argument("--aucs", type=Path, default=Path("results/tables/subject_auc.csv"))
     a = ap.parse_args()
     print(f"N1 at {erp_figure(a.epochs, a.out) * 1e3:.0f} ms after the trigger -> {a.out}")
+    if a.gamma_epochs.exists():  # only after `make gamma`
+        spec = spectrum_figure(a.gamma_epochs, a.out.with_name("gamma_spectrum.png"))
+        spec.round(3).to_csv(a.aucs.with_name("gamma_spectrum.csv"))
     if a.aucs.exists():  # only after `make models`
         auc_figure(a.aucs, a.out.with_name("subject_auc.png"))
 
