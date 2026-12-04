@@ -27,6 +27,7 @@ def people(df: pd.DataFrame) -> pd.DataFrame:
         df.groupby("subject")[list(feats)]
         .mean()
         .join(df.groupby("subject")[["group", "sex"]].first())
+        .copy()  # one block, not 450 slivers
     )
     return p.assign(expert=(p.group == "expert").astype(int), male=(p.sex == "M").astype(int))
 

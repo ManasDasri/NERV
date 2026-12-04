@@ -1,9 +1,11 @@
 # Stage 9 results: Med-EEG's gamma/theta claims, re-tested
 
 Plan: [GAMMA_PLAN.md](GAMMA_PLAN.md) (frozen in #11 before unblinding).
-Code: `make gamma biomarker`.
+Code: `make gamma biomarker gamma-replicate`.
 Tables:
 - `results/tables/gamma_tests.csv`
+- `ds008836_gamma.csv`
+- `expertise_gamma_summary.csv`
 - `gamma_ml.csv`
 - `gamma_subject_auc.csv`
 - `gamma_personal.csv`
@@ -15,7 +17,8 @@ the ML layer.
 
 Gamma/theta does track concentration, but **the other way round**: within a person,
 more gamma means *less* concentration. Med-EEG missed it because its labels were
-misaligned.
+misaligned. In a second lab (ds008836) the slope has the same sign but is not
+significant, so the finding is **not replicated**.
 
 ## Primary tests (Holm across four)
 
@@ -82,6 +85,48 @@ For the 13 people with enough probes:
 Adding a person's own probes didn't help. That's ~10 probes against ~470 from
 everyone else, so this tests light calibration only.
 
+## Replication on ds008836
+
+Prediction committed before the run (c9d7bbf): a negative ratio slope on depth.
+
+**Data:**
+- 537 rated prompts from 36 people;
+- 69 of 73 blocks usable;
+- 60/120 Hz notches;
+- muscle ICA removed a median of 13 of 25 components per block.
+
+| | β (per within-block SD, depth 1–5) | 95% CI | p |
+|---|---|---|---|
+| G1: ratio → depth | −0.049 | −0.131 to 0.033 | 0.24 |
+| + real EMG (4 leads, 65–95 Hz) | −0.050 | −0.132 to 0.033 | 0.24 |
+| gamma alone (exploratory split) | +0.011 | −0.072 to 0.094 | 0.79 |
+| time on task → depth | +0.113 | 0.031 to 0.195 | 0.007 |
+
+- **The sign is as predicted, but the result is not significant.** ds001787's effect
+  (−0.077) sits inside this CI, so the two datasets don't contradict each other. This
+  one just can't confirm the effect.
+- **The gamma part does not carry over** (+0.011).
+- **The scales differ:** depth "since the last report" (1–5) vs concentration "right
+  now" (0–3).
+- **Depth rises over a block.**
+- **Bug fixed on the way:** one block's aux channels end on a single NaN sample, which
+  the resample spread over the whole EMG trace. NaNs are now zeroed first (30 s from any
+  window). That block was then recomputed; no other block was affected.
+
+## Expertise, with gamma
+
+Stage 4's test (leave-one-person-out, with expert labels shuffled within sex):
+
+| features | expert AUC | p vs chance | p beyond sex | sex AUC |
+|---|---|---|---|---|
+| sex alone | 0.82 | | | |
+| gamma | 0.50 | 0.41 | 0.70 | **0.78** (p = 0.02) |
+| pre + gamma | 0.84 | 0.012 | 0.071 | 0.87 |
+
+- Gamma carries sex, not expertise.
+- Adding gamma to model A's features doesn't beat sex.
+- Same verdict as stage 4.
+
 ## What this means
 
 - **Med-EEG's abstract:**
@@ -89,8 +134,7 @@ everyone else, so this tests light calibration only.
   - Theta doesn't rise with attentional failure.
   - Personalisation didn't help.
 - **The real effect:** a moment-to-moment, within-person, negative link between gamma
-  and concentration. Med-EEG's label bug hid it.
-- **Next:**
-  - EEGNet on the T4;
-  - the ds008836 replication, where Med-EEG pre-registered a negative slope;
-  - the gamma expertise retest.
+  and concentration. Med-EEG's label bug hid it. It holds in one dataset, and the
+  second lab doesn't confirm it. Treat it as a lead, not a biomarker.
+- **Expertise is still sex.**
+- **Pending:** EEGNet on the T4.

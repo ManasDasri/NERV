@@ -53,7 +53,8 @@ def emg_meter(emg: mne.io.Raw | None, onsets: np.ndarray) -> np.ndarray:
     """log10 65-95 hz power on the real emg leads over each 10 s pre window."""
     if emg is None:
         return np.full(len(onsets), np.nan)
-    x, sf = emg.filter(1.0, None).notch_filter(GAMMA_60["notch"]).get_data(), emg.info["sfreq"]
+    emg.filter(1.0, None, picks="emg").notch_filter(GAMMA_60["notch"], picks="emg")
+    x, sf = emg.get_data(), emg.info["sfreq"]  # mne: emg isn't "data", so picks spelled out
     i = np.round((onsets + PRE[0]) * sf).astype(int)[:, None] + np.arange(int(10 * sf))
     return np.log10(power(x[:, i], sf, HIGH).mean(0))
 
@@ -81,6 +82,7 @@ def run(bids: Path, sub: str, ses: str, out: Path, gamma: bool = False) -> list[
             .crop(start, min(stop, raw.times[-1]))
             .load_data()
             .set_channel_types(dict.fromkeys(emg, "emg"))
+            .apply_function(lambda x: np.nan_to_num(x), picks="all")  # aux leads can end on nan
             .resample(256)
         )
         muscle = raw.copy().pick(emg) if emg else None
