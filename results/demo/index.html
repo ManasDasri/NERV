@@ -23,6 +23,10 @@ html { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -we
 body { margin: 0; }
 ::selection { background: #ffd803; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* links: a highlighter sweeps across on hover, same yellow as the selection */
+main p a, main li a .t, main blockquote a, footer a { background: linear-gradient(#ffd803, #ffd803) no-repeat 0 90% / 0% 85%; transition: background-size .35s cubic-bezier(.2, .7, .3, 1); border-radius: 2px; }
+main p a:hover, main p a:focus-visible, main li a:hover .t, main li a:focus-visible .t, main blockquote a:hover, footer a:hover { background-size: 100% 85%; }
+@media (prefers-reduced-motion: reduce) { main p a, main li a .t, main blockquote a, footer a { transition: none; } }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 .serif { font-family: var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; font-weight: 400; }
 
@@ -33,22 +37,22 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .icons a { display: grid; place-items: center; width: 26px; height: 26px; }
 .icons svg { width: 24px; height: 24px; color: var(--ink); }
 
-/* nav: the essay as a folder tree; only the chapter you're in stays open */
-.toc { position: fixed; top: 96px; left: 28px; width: 250px; font: 13px/1.5 var(--mono); }
-.toc a { color: var(--ink); text-decoration: none; }
-.toc .root { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 8px 2px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
-.toc .root span { color: var(--muted); font-size: 12px; }
-.toc summary { list-style: none; display: flex; align-items: center; gap: 6px; padding: 3px 4px; cursor: pointer; border-radius: 4px; }
-.toc summary::-webkit-details-marker { display: none; }
-.toc summary .fo, .toc details[open] summary .fc { display: none; }
-.toc details[open] summary .fo { display: inline-flex; }
-.toc .files { margin: 0 0 4px 11px; padding-left: 12px; border-left: 1px solid var(--line); }
-.toc .files a, .toc a.file { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; color: var(--muted); position: relative; }
-.toc .files a::before { content: ""; position: absolute; left: -12px; top: 50%; width: 9px; border-top: 1px solid var(--line); }
-.toc a.file.top { padding: 3px 4px; color: var(--ink); }
-.toc summary:hover, .toc a:hover { background: var(--well); }
-.toc .on, .toc summary.on { background: #ffd803; color: var(--ink); }
-.toc .popcon { color: var(--muted); }
+/* nav: numbered chapters; only the chapter you're reading shows its sections; the rail fills as you read */
+.toc { position: fixed; top: 112px; left: 32px; width: 236px; padding-left: 16px; font-size: 14px; line-height: 20px; }
+.toc .rail { position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--well); border-radius: 2px; overflow: hidden; }
+.toc .rail i { display: block; width: 100%; height: 0; background: var(--ink); transition: height .15s linear; }
+.toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0; transition: color .15s; }
+.toc a:hover { color: var(--ink); }
+.toc .ch > a { display: flex; gap: 10px; color: var(--ink); opacity: .7; }
+.toc .ch > a:hover, .toc .ch.open > a { opacity: 1; }
+.toc .no { font: 11px/20px var(--mono); color: var(--muted); width: 16px; flex: none; }
+.toc .subs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.toc .subs > div { overflow: hidden; padding-left: 26px; }
+.toc .ch.open .subs { grid-template-rows: 1fr; }
+.toc .subs a { font-size: 13px; padding: 2px 0 2px 10px; border-left: 1px solid var(--line); }
+.toc a.on { color: var(--ink); }
+.toc .subs a.on { border-left: 2px solid var(--ink); padding-left: 9px; }
+.toc .ch > a.on .no { color: var(--ink); }
 @media (max-width: 1180px) { .toc { display: none; } }
 
 main { max-width: 618px; margin: 0 auto; padding: 0 20px 80px; }
@@ -148,28 +152,25 @@ footer { border-top: 1px solid var(--line); margin-top: 96px; padding-top: 20px;
 </div></div>
 
 <nav class="toc" aria-label="Contents" id="toc">
-  <a class="root" href="#top" data-tip="Back to the top"><b>nerv/</b><span id="pct">0% read</span></a>
-  <details data-sec="probe"><summary data-tip="The Voice Probe: three questions every 30–90 s"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#probe">01 voice-probe/</a></summary><div class="files">
-    <a href="#labels" data-tip="A Label Bug: how events.tsv loses every zero"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>label-bug.tsv</a>
-  </div></details>
-  <a class="file top" href="#reaction" data-tip="Listening to the Reaction: does hearing the question give the answer away?"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>02 reaction.erp</a>
-  <details data-sec="before"><summary data-tip="The 10 Seconds Before: the weak clue, turned into a meter"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#before">03 ten-seconds-before/</a></summary><div class="files">
-    <a href="#replay" data-tip="The Replay: play any of the 37 sessions"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>replay.live</a>
-    <a href="#meter" data-tip="How the Meter Works: clean, read, score, sweep"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>meter.py</a>
-  </div></details>
-  <details data-sec="gamma"><summary data-tip="Gamma, the Other Way Round: Med-EEG's claim, re-tested"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#gamma">04 gamma/</a></summary><div class="files">
-    <a href="#muscle" data-tip="Isn't gamma just jaw muscle? Three checks"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>muscle.emg</a>
-    <a href="#bug" data-tip="What the Bug Hid: true vs positional labels"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>bug.diff</a>
-    <a href="#second" data-tip="A Second Lab: the ds008836 replication"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>second-lab.bids</a>
-  </div></details>
-  <a class="file top" href="#experts" data-tip="What "Expert" Decoders Read: mostly sex"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>05 experts.csv</a>
-  <details data-sec="try"><summary data-tip="Try It Yourself: data, notebooks, code"><span class="fc"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 18V6.5a1 1 0 0 1 1-1h4.3l2 2h7.7a1 1 0 0 1 1 1V10"/><path class="pc pc-open" d="M3.5 19h15.3l2.2-8.5H5.7z"/></svg></span></span><span class="fo"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg></span></span><a href="#try">06 try-it/</a></summary><div class="files">
-    <a href="#dataset" data-tip="The Dataset: 485 windows on Kaggle"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>dataset.npz</a>
-    <a href="#notebooks" data-tip="The Notebooks: starter and EEGNet, embedded"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>notebooks.ipynb</a>
-    <a href="#yours" data-tip="Your Own Recording: run the meter on a BioSemi file"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>your-recording.bdf</a>
-    <a href="#everything" data-tip="Everything Else: every link for the project"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>everything.md</a>
-  </div></details>
-  <a class="file top" href="#summary" data-tip="Summary: five lines"><span class="popcon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path class="pc pc-lift" d="M14 3.5V8h4.5"/></svg></span>07 summary.md</a>
+  <div class="rail" aria-hidden="true"><i id="bar"></i></div>
+  <div class="ch"><a href="#probe" data-tip="Three questions every 30–90 s"><span class="no">01</span>The Voice Probe</a>
+    <div class="subs"><div><a href="#labels" data-tip="How events.tsv loses every zero">A Label Bug</a></div></div>
+  </div>
+  <div class="ch"><a href="#reaction" data-tip="Does hearing the question give the answer away?"><span class="no">02</span>Listening to the Reaction</a>
+  </div>
+  <div class="ch"><a href="#before" data-tip="The weak clue, turned into a meter"><span class="no">03</span>The 10 Seconds Before</a>
+    <div class="subs"><div><a href="#replay" data-tip="Play any of the 37 sessions">The Replay</a><a href="#meter" data-tip="Clean, read, score, sweep">How the Meter Works</a></div></div>
+  </div>
+  <div class="ch"><a href="#gamma" data-tip="Med-EEG's claim, re-tested"><span class="no">04</span>Gamma, the Other Way Round</a>
+    <div class="subs"><div><a href="#muscle" data-tip="Three checks against jaw tension">Is It Muscle?</a><a href="#bug" data-tip="True vs positional labels">What the Bug Hid</a><a href="#second" data-tip="The ds008836 replication">A Second Lab</a></div></div>
+  </div>
+  <div class="ch"><a href="#experts" data-tip="Mostly sex"><span class="no">05</span>What "Expert" Decoders Read</a>
+  </div>
+  <div class="ch"><a href="#try" data-tip="Data, notebooks, code"><span class="no">06</span>Try It Yourself</a>
+    <div class="subs"><div><a href="#dataset" data-tip="485 windows on Kaggle">The Dataset</a><a href="#notebooks" data-tip="Starter and EEGNet, embedded">The Notebooks</a><a href="#yours" data-tip="Run the meter on a BioSemi file">Your Own Recording</a><a href="#everything" data-tip="Every link for the project">Everything Else</a></div></div>
+  </div>
+  <div class="ch"><a href="#summary" data-tip="Five lines"><span class="no">07</span>Summary</a>
+  </div>
 </nav>
 
 <main id="top">
@@ -511,19 +512,16 @@ $("chart").addEventListener("mouseleave", () => ($("tip").hidden = true));
 addEventListener("resize", () => sess && draw());
 addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body && sess) { e.preventDefault(); setPlaying(!playing); } });
 
-// toc: highlight the file you're reading, open only its folder, count progress
-const links = [...document.querySelectorAll("#toc a[href^='#']:not(.root)")], heads = links.map((a) => document.querySelector(a.hash));
-let manual = false;
-document.querySelectorAll("#toc summary").forEach((sm) => sm.addEventListener("click", (e) => { if (e.target.closest("a")) { e.preventDefault(); location.hash = e.target.closest("a").hash; return; } manual = true; }));
+// toc: mark where you are, open that chapter, fill the rail
+const links = [...document.querySelectorAll("#toc a")], heads = links.map((a) => document.querySelector(a.hash));
 function spy() {
   const i = heads.findLastIndex((h) => h.getBoundingClientRect().top < 140);
-  links.forEach((a, j) => { const el = a.parentElement.tagName === "SUMMARY" ? a.parentElement : a; el.classList.toggle("on", j === i); });
-  const open = i < 0 ? null : links[i].closest("details");
-  if (!manual) document.querySelectorAll("#toc details").forEach((d) => (d.open = d === open));
+  links.forEach((a, j) => a.classList.toggle("on", j === i));
+  document.querySelectorAll("#toc .ch").forEach((c) => c.classList.toggle("open", i >= 0 && c.contains(links[i])));
   const doc = document.documentElement;
-  $("pct").textContent = `${Math.round(Math.min(1, scrollY / (doc.scrollHeight - innerHeight)) * 100)}% read`;
+  $("bar").style.height = `${Math.min(1, scrollY / (doc.scrollHeight - innerHeight)) * 100}%`;
 }
-addEventListener("scroll", () => { manual = false; spy(); }, { passive: true });
+addEventListener("scroll", spy, { passive: true });
 spy();
 
 // tooltips: anything with data-tip, on hover or keyboard focus
