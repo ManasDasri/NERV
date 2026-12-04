@@ -13,6 +13,7 @@ from probe_eeg.biomarker import load as load_gamma
 from probe_eeg.features import BANDS, band_power
 from probe_eeg.models import N_PERM, bootstrap_ci, dataset, lda, loso, shuffle_within, within_auc
 from probe_eeg.preprocess import PRE
+from probe_eeg.replicate import SHALLOW
 
 mne.set_log_level("error")
 BANDS5 = {"delta": (1, 4), **BANDS, "low_gamma": (30, 40)}  # 40 hz is the low-pass, so no higher
@@ -22,7 +23,6 @@ VARIANTS = {
     "A + delta + low gamma": tuple(BANDS5),
     "theta only": ("theta",),
 }
-SHALLOW = {1: 1, 2: 1, 4: 0, 5: 0}  # ds008836 depth -> the "wandering" end, as in stage 6
 
 
 def pre_power(epochs: Path) -> pd.DataFrame:

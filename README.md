@@ -88,7 +88,7 @@ make explore     # stage 5 (exploratory): controls, H3, Riemannian + EEGNet
 make replicate   # stage 6: same pipeline on ds008836
 make gamma       # stage 9a: gamma-kept clean and Med-EEG's biomarkers
 make biomarker   # stage 9b: Med-EEG's claims re-tested (docs/GAMMA_PLAN.md)
-make kaggle      # stage 9c: input for notebooks/eegnet_gamma.ipynb
+make kaggle      # stage 9c: the Kaggle cuts of both datasets
 make gamma-replicate  # stage 9d: gamma on ds008836, expertise with gamma
 make audit       # stage 10 (exploratory): model A across labs, what it reads
 make demo        # the meter over every session -> results/demo/replay.json
