@@ -112,7 +112,8 @@ button:hover { color: var(--ink); }
 .picker { position: static; }
 .controls { position: relative; }
 #pick { font: 13px var(--mono); }
-#pick[aria-expanded="true"] .popcon { transform: rotate(180deg); }
+#pick svg { transition: transform .2s ease; }
+#pick[aria-expanded="true"] svg { transform: rotate(180deg); }  /* spin the svg, not the popcon span: that one pivots on its base */
 .panel { position: absolute; left: 16px; right: 16px; top: calc(100% - 2px); z-index: 10; max-height: 380px; overflow-y: auto; background: #fff; border: 2px solid var(--frame); border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; box-shadow: 0 14px 30px -18px rgba(31, 18, 53, .45); }
 .panel[hidden] { display: none; }
 .panel h4 { margin: 0 0 6px; font: 400 20px var(--serif); font-variation-settings: "SOFT" 100, "WONK" 0; position: sticky; top: -14px; background: #fff; padding: 4px 0; }
@@ -423,7 +424,7 @@ function pickSync() {
   $("panel").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-current", String(+c.dataset.i === idx)));
 }
 function togglePanel(open = $("panel").hidden) {
-  $("panel").hidden = !open; $("pick").setAttribute("aria-expanded", String(open));
+  $("panel").hidden = !open; $("pick").setAttribute("aria-expanded", String(open)); tt.classList.remove("show");
   if (open) $("panel").querySelector('.chip[aria-current="true"]')?.focus();
 }
 function clearFeed() { shown = 0; $("cards").innerHTML = '<div class="empty">Probes appear here as the replay reaches them.</div>'; }
@@ -573,7 +574,7 @@ spy();
 const tt = Object.assign(document.createElement("div"), { id: "tt", role: "tooltip" });
 document.body.append(tt);
 function tipOn(e) {
-  const el = e.target.closest?.("[data-tip]"); if (!el) return;
+  const el = e.target.closest?.("[data-tip]"); if (!el || el.getAttribute("aria-expanded") === "true") return;  // no tip over an open picker
   tt.textContent = el.dataset.tip; tt.classList.add("show");
   const r = el.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
   if (el.closest("#toc")) { tt.style.left = `${$("toc").getBoundingClientRect().right + 12}px`; tt.style.top = `${r.top + r.height / 2 - h / 2}px`; return; }  // beside the tree, not over it
