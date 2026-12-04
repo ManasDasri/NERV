@@ -136,4 +136,7 @@ How each primary test is decided:
 
 ## Deviations
 
-None yet.
+- **After unblinding:** an exploratory split of the ratio into its gamma and theta
+  parts, for q1 and q2. It is labelled as such in the tables and in
+  [GAMMA_RESULTS.md](GAMMA_RESULTS.md).
+- The primary and secondary tests ran as frozen.
