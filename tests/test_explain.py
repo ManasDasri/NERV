@@ -1,5 +1,7 @@
 import numpy as np
-from probe_eeg.explain import linear_shap
+import pandas as pd
+
+from probe_eeg.explain import linear_shap, separation
 from probe_eeg.models import loso
 
 
@@ -17,3 +19,12 @@ def test_linear_shap_reconstructs_held_out_scores():
     other, other_base, _ = linear_shap(X, changed, g)
     np.testing.assert_allclose(values[g == 0], other[g == 0])
     np.testing.assert_allclose(base[g == 0], other_base[g == 0])
+
+
+def test_separation_signs_the_feature_that_tracks_the_label():
+    rng = np.random.default_rng(0)
+    g = np.repeat(np.array(["a", "b", "c"]), 20)
+    y = np.tile([0, 1], 30)
+    local = pd.DataFrame({"up": y + rng.normal(0, 0.1, 60), "noise": rng.normal(0, 0.1, 60)})
+    d = separation(local, y, g)
+    assert d["up"] > 0.8 and abs(d["noise"]) < 0.1

@@ -8,7 +8,6 @@ import pandas as pd
 from scipy.signal import welch
 
 from probe_eeg.explain import explain
-from probe_eeg.models import within_auc
 
 
 def load_export(folder):
@@ -38,13 +37,8 @@ def main():
     parser.add_argument("folder", type=Path)
     parser.add_argument("--out", type=Path, default=Path("results/explainability/kaggle"))
     args = parser.parse_args()
-    df = load_export(args.folder)
-    summary = explain(df, args.out, title="Kaggle spectral LDA")
-    local = pd.read_csv(args.out / "shap_local.csv")
-    auc, _ = within_auc(local.y, local.score, local.subject)
-    pd.DataFrame([{"n_probes": len(df), "n_subjects": df.subject.nunique(),
-                   "within_auc": auc}]).to_csv(args.out / "metrics.csv", index=False)
-    print(summary.head(10), "\nWithin-person AUC", auc)
+    summary, bands, auc = explain(load_export(args.folder), args.out, title="Kaggle spectral LDA")
+    print(summary.head(10), "\n", bands, "\nWithin-person AUC", auc)
 
 
 if __name__ == "__main__":
