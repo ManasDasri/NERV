@@ -31,6 +31,8 @@ features ──meter──▶ results/demo/replay.json (the web demo)
 | `make biomarker` | `biomarker.py` | features + gamma → `gamma_tests.csv`, `gamma_ml.csv` | Mixed models G1–G3, decoder G4, muscle controls, label-bug ablation |
 | `make kaggle` | `deep.py --export`, `replicate.py --kaggle` | epochs → `.npz` + CSVs | The Kaggle cuts |
 | `make audit` | `audit.py` | everything → `audit_*.csv` | Cross-lab transfer, feature variants, Haufe patterns, random slopes |
+| `make explain` | `explain.py`, `explain_kaggle.py` (PRs #17, #20) | features → `results/explainability/` | Held-out SHAP for model A and the Kaggle variant, per feature and per band |
+| `make analysis` | `analysis.py` (PR #21) | probes + features → `results/figures/analysis/`, `analysis_*.csv` | EDA, class separability, correlation, PCA/t-SNE |
 | `make demo` | `meter.py` | features + BDF → `replay.json` | Model A as a sliding 10 s meter over whole sessions |
 | `make figures` | `figures.py` | epochs, tables → `results/figures/*.png` | ERP sanity check, per-subject AUCs, gamma spectrum |
 | `make test` | `tests/` | | 17 pytest checks on synthetic data |
@@ -136,4 +138,4 @@ fence-sitters included, and those aren't in the export.
 - a "sex-only brain" fools the naive expertise test but not the within-sex one
   (`test_expertise`).
 
-All 17 passed on 2026-12-09.
+All 17 passed on 2026-12-09 on `master`; PRs #20 and #21 add three more (20 in total).

@@ -86,10 +86,24 @@ Haufe patterns (positive = more power when the mind wanders):
 **Mind wandering = less theta and more beta, across the scalp.** The theta part agrees
 with Brandmeyer & Delorme's frontal-midline theta finding.
 
-SHAP (PR #17, exploratory) agrees at band level. The theta block of the score is the one
-whose contribution tracks the label (r = 0.14 between the summed theta SHAP and y;
-alpha −0.03, beta 0.03). No single electrode stands out: the top feature holds 1.8% of the
-total |SHAP|, against 0.5% if all 192 were equal.
+SHAP (exploratory, [EXPLAINABILITY.md](../docs/EXPLAINABILITY.md)) points the same way.
+All three bands move the score by about the same amount (a third of |φ| each), but only
+theta's part separates the states. Within each person, theta's part on its own gives
+AUC **0.62**, against 0.54 for beta and 0.46 for alpha. The same holds in the Kaggle
+variant (0.62 / 0.53 / 0.41). Importance is spread over many correlated channels (the
+top 20 of 192 hold a quarter), so read bands, not electrodes.
+
+## 5.6b Separability, correlation, dimensionality ([ANALYSIS.md](../docs/ANALYSIS.md), exploratory)
+
+| Measure | Value | Inference |
+|---|---|---|
+| Silhouette by class | 0.002 | Classes overlap almost completely |
+| Best single-feature Fisher ratio | 0.040 (theta, C1) | No single feature separates them |
+| Cohen's d of the held-out score | 0.17 | Many weak features add up to a small shift |
+| Mean \|r\| within a band | 0.52–0.68 | Strongly correlated: the case for shrinkage |
+| PCs for 80% / 90% variance | 19 / 43 | About 20 independent directions in 192 features |
+| PCA (in fold) + LDA | 0.53–0.60 over k = 2…80 | No k reliably beats shrinkage on all 192 |
+| Silhouette by person, raw → z within recording | 0.22 → −0.15 | Z-scoring removes "who you are" |
 
 ## 5.7 Expertise is sex — [expertise_summary.csv](../results/tables/expertise_summary.csv)
 

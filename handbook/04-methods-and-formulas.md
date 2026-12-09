@@ -176,7 +176,7 @@ Lawhern et al. 2018, stock settings:
 Loss: BCE with logits, positive class weighted by n₀/n₁. Adam, lr 10⁻³, batch 32, 100
 epochs, seed 42, LOSO. Nothing tuned.
 
-## 4.15 Explainability: SHAP (PR #17)
+## 4.15 Explainability: SHAP (`explain.py`, PRs #17 and #20)
 
 For a linear model f(x) = wᵀx + b with independent ("interventional") features and
 background mean E[x] (the training fold's mean), the Shapley value of feature *j* has
@@ -187,9 +187,17 @@ an exact closed form:
 These values are additive: f(E[x]) + Σ_j φ_j(x) = f(x). Each probe's score splits
 exactly into per-feature pushes. φ_j > 0 pushes towards mind wandering. Global
 importance is the mean |φ_j|, averaged first within each person and then across people.
-This matches `shap.LinearExplainer` exactly (checked: max difference 0.0).
+The values come from `shap.LinearExplainer`, and every fold checks them against this
+closed form.
 
-## 4.16 Class separability and dimensionality (proposed, see page 6)
+Two summaries are added for interpretation:
+- **mw_minus_med_j:** per person, mean φ_j on MW probes minus mean φ_j on MED probes,
+  averaged over people. (A plain mean φ_j is 0 by construction, because the features are
+  z-scored within each recording.)
+- **Band SHAP:** φ_band = Σ_{j ∈ band} φ_j. Its within-person AUC shows how well that band's
+  part of the score separates the states on its own.
+
+## 4.16 Class separability and dimensionality (`analysis.py`, PR #21)
 
 - **Fisher ratio** per feature: F_j = (μ₁ⱼ − μ₀ⱼ)² / (σ²₁ⱼ + σ²₀ⱼ)
 - **Silhouette:** s_i = (b_i − a_i) / max(a_i, b_i), where a_i is the mean distance to
