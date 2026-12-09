@@ -91,6 +91,7 @@ make biomarker   # stage 9b: Med-EEG's claims re-tested (docs/GAMMA_PLAN.md)
 make kaggle      # stage 9c: the Kaggle cuts of both datasets
 make gamma-replicate  # stage 9d: gamma on ds008836, expertise with gamma
 make audit       # stage 10 (exploratory): model A across labs, what it reads
+make analysis    # stage 11 (exploratory): eda, separability, correlation, pca
 make demo        # the meter over every session -> results/demo/replay.json
 make test
 ```
@@ -109,6 +110,8 @@ target), or pass `BIDS=/path/to/ds001787` to `make`.
 | [RESULTS.md](docs/RESULTS.md), [GAMMA_RESULTS.md](docs/GAMMA_RESULTS.md) | full results |
 | [EXPLORE.md](docs/EXPLORE.md), [EXPERTISE.md](docs/EXPERTISE.md), [REPLICATION.md](docs/REPLICATION.md), [AUDIT.md](docs/AUDIT.md) | follow-ups |
 | [DATA.md](docs/DATA.md), [DATA_NOTE.md](docs/DATA_NOTE.md) | dataset issues |
+| [LITERATURE.md](docs/LITERATURE.md) | literature review and gap → objective |
+| [ANALYSIS.md](docs/ANALYSIS.md) | EDA, class separability, correlation, PCA/t-SNE (exploratory) |
 
 ## Layout
 

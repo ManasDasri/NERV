@@ -1,0 +1,6 @@
+measure,value
+silhouette by class (192 features),0.002036139315395302
+best single-feature fisher ratio,0.040447026350037024
+median fisher ratio,0.0028456235123008496
+cohen d of held-out lda score,0.17457979757612196
+within-person auc of held-out lda score,0.5965281430825881
