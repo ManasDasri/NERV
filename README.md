@@ -126,3 +126,7 @@ docs/             plans, results and data notes
 ## License
 
 Code: MIT. Data: CC0, from the original authors; please cite them.
+
+## Explainability (exploratory)
+
+Run `make explain` after feature extraction, or `make explain-kaggle KAGGLE_EXPORT=/path/to/export` for the published Kaggle subset. See [the SHAP audit](docs/EXPLAINABILITY.md) and its [results](results/explainability/kaggle/).
