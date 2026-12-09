@@ -47,9 +47,8 @@ Merge order: #20 into #17's branch, then #17, #21 and this handbook (#19) into m
 
 ## 6.4 Still open
 
-- Pin `REF` in `notebooks/eegnet_gamma.ipynb` (and the Kaggle copy) to a commit SHA;
-  `master` changes as these PRs merge.
-- Add a GitHub Actions job that runs `make test`. Today only the Pages deploy runs.
+- Paste the pinned `REF` from `notebooks/eegnet_gamma.ipynb` into the Kaggle copy of the
+  notebook (the repo copy is pinned; `.github/workflows/tests.yml` now runs `make test`).
 - Read the full text of Dadhich et al. 2024 and NeuroState 2026, and fill in their
   datasets and split units in LITERATURE.md.
 - Optional: LIME on 2–3 probes next to the exact SHAP values, to show why exact SHAP is
