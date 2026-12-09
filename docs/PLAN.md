@@ -17,7 +17,7 @@ the standard 10 s pre-probe window?
 - **This dataset's ratings:** the ML papers on ds001787 that could be checked classify
   expert vs novice, mostly with epoch-level splits. Examples:
   [NeuroState 2026](https://doi.org/10.56578/ataiml050401) and
-  [Islam & Tabassum 2024](https://doi.org/10.1016/j.health.2023.100286).
+  [Dadhich et al. 2024](https://doi.org/10.1016/j.health.2023.100286).
   None found uses the probe ratings as labels.
 - **Labels:** no paper found mentions that `events.tsv` drops zero ratings (see
   [DATA.md](DATA.md)).

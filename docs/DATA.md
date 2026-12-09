@@ -1,7 +1,7 @@
 # Dataset notes: ds001787
 
 Checked against OpenNeuro snapshot 1.1.1 (metadata, event files, behavioural logs and
-BDF headers). The EEG signals themselves have not been inspected yet.
+BDF headers). The EEG signals were inspected later; see "Preprocessing QC" below.
 
 ## Contents
 
