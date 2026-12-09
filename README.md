@@ -8,7 +8,7 @@
 [![Data: OpenNeuro ds001787](https://img.shields.io/badge/data-OpenNeuro%20ds001787%20%28CC0%29-636d83)](https://openneuro.org/datasets/ds001787)
 [![Analysis frozen in git](https://img.shields.io/badge/analysis-frozen%20in%20git-94569f)](docs/PREREG.md)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)](.python-version)
-[![License: MIT](https://img.shields.io/badge/license-MIT-e2e4e9)](LICENSE)
+
 
 Re-testing a meditation EEG study, one voice probe at a time.
 
