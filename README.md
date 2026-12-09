@@ -49,6 +49,9 @@ of any session through the mind-wandering meter.
   trained on ds001787 and scored on ds008836 does better: 0.58 (p = 0.031,
   exploratory). It reads less theta and more beta when the mind wanders.
   [AUDIT.md](docs/AUDIT.md)
+- **SHAP says theta carries model A's decision** (exploratory): each band moves the
+  score about equally, but only theta's part separates the states (within-person AUC
+  0.62 on its own). [EXPLAINABILITY.md](docs/EXPLAINABILITY.md)
 - **"Expert" decoders here mostly read sex** (sex AUC 0.92, expertise 0.69).
   [EXPERTISE.md](docs/EXPERTISE.md)
 - **`events.tsv` in ds001787 drops every zero rating** and shifts the answers after it.
@@ -91,6 +94,7 @@ make biomarker   # stage 9b: Med-EEG's claims re-tested (docs/GAMMA_PLAN.md)
 make kaggle      # stage 9c: the Kaggle cuts of both datasets
 make gamma-replicate  # stage 9d: gamma on ds008836, expertise with gamma
 make audit       # stage 10 (exploratory): model A across labs, what it reads
+make explain     # exploratory: held-out shap for model a -> results/explainability/
 make analysis    # stage 11 (exploratory): eda, separability, correlation, pca
 make demo        # the meter over every session -> results/demo/replay.json
 make test
@@ -112,6 +116,7 @@ target), or pass `BIDS=/path/to/ds001787` to `make`.
 | [DATA.md](docs/DATA.md), [DATA_NOTE.md](docs/DATA_NOTE.md) | dataset issues |
 | [LITERATURE.md](docs/LITERATURE.md) | literature review and gap → objective |
 | [ANALYSIS.md](docs/ANALYSIS.md) | EDA, class separability, correlation, PCA/t-SNE (exploratory) |
+| [EXPLAINABILITY.md](docs/EXPLAINABILITY.md) | SHAP for model A and the Kaggle variant (exploratory) |
 
 ## Layout
 
@@ -129,7 +134,3 @@ docs/             plans, results and data notes
 ## License
 
 Code: MIT. Data: CC0, from the original authors; please cite them.
-
-## Explainability (exploratory)
-
-Run `make explain` after feature extraction, or `make explain-kaggle KAGGLE_EXPORT=/path/to/export` for the published Kaggle subset. See [the SHAP audit](docs/EXPLAINABILITY.md) and its [results](results/explainability/kaggle/).

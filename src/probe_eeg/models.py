@@ -11,6 +11,9 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
 
+from probe_eeg.features import MAX_ERP_UV
+from probe_eeg.labels import state
+
 MODELS = {"A": ("pre.",), "B": ("probe.",), "C": ("pre.", "probe.")}
 MIN_PER_CLASS = 3  # fewer of either and a per-subject auc is a coin toss with extra steps
 N_PERM, N_BOOT, SEED = 1000, 10_000, 42
@@ -18,9 +21,6 @@ N_PERM, N_BOOT, SEED = 1000, 10_000, 42
 
 def dataset(df: pd.DataFrame) -> pd.DataFrame:
     """same probes for a, b and c (every window clean); features z-scored per recording."""
-    from probe_eeg.features import MAX_ERP_UV
-    from probe_eeg.labels import state
-
     df = df[df.pre_clean & df.probe_clean & (df.erp_dev_uv < MAX_ERP_UV)].reset_index(drop=True)
     feats = df.columns[df.columns.str.contains(".", regex=False)]  # dotted = feature
     g = df.groupby(["subject", "session"])[feats]
