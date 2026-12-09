@@ -71,3 +71,11 @@ lint:
 
 lab:
 	uv run jupyter lab
+
+.PHONY: explain explain-kaggle
+explain:          ## exploratory held-out SHAP for model A; needs processed features
+	uv run python -m probe_eeg.explain
+
+KAGGLE_EXPORT ?= data/processed/kaggle
+explain-kaggle:   ## exploratory SHAP on the published Kaggle export
+	uv run python -m probe_eeg.explain_kaggle "$(KAGGLE_EXPORT)"
